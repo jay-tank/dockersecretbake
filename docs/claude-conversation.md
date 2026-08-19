@@ -87,3 +87,68 @@ sign-off, and move to an implementation plan.
 **Housekeeping:** Created `docs/` as the single home for all workspace
 Markdown files going forward (this file included). No pre-existing `.md`
 files existed in this workspace prior to this — it started empty.
+
+---
+
+## 2026-08-19 — Session 1 (cont'd): Pivot to a genuinely AI-needed gap — disputeguard
+
+**Pivot (user decision):** Rather than the tenantlatch structural gap
+(non-AI), find an area where AI is *genuinely* needed (not just
+AI-adjacent tooling) with a clear, current gap. Paused tenantlatch's design
+mid-brainstorming to pursue this.
+
+**Research pass 1 (broad):** Searched dependency-upgrade-risk assessment,
+flaky-test root-cause classification, stale-docstring/comment drift
+detection, PR-description-diff semantic review, and mock/API drift
+detection. **All five were found to be crowded** — this is the most active
+area of tooling investment right now, so obvious "LLM as judge" ideas are
+already claimed, several by funded startups (Snyk, GitHub Dependabot AI
+agents, CopilotKit's `aimock`, PactFlow's Drift, DocChecker, pytector,
+promptsage, PR-Agent, PR-AF, etc.).
+
+**Research pass 2 (narrowed to fintech):** Per Jay's direction, narrowed to
+fintech-domain problems needing LLM judgment specifically:
+- Chargeback/dispute-evidence quality checking — **verified genuine OSS
+  gap**: dominated entirely by paid commercial SaaS (Stripe Smart Disputes,
+  Chargeflow, Lorikeet, Fini); no open-source tool does this.
+- Bank-transaction-memo categorization — crowded (many AI categorization
+  tools already exist).
+- Secret-scanner false-positive/live-credential judging — already solved
+  deterministically by TruffleHog/Gitleaks (no LLM needed, not a gap).
+
+**Decision:** Pursue disputeguard (chargeback dispute-evidence quality
+checker). Name verified free on PyPI (checked alongside 9 other candidates).
+
+**Design (brainstorming → approved spec):**
+Full design at `docs/superpowers/specs/2026-08-19-disputeguard-design.md`.
+Key decisions:
+- Scope: Visa only, top 5-6 reason codes by dispute volume for v0.1.
+- Evidence-requirement criteria: original paraphrased checklists built from
+  public dispute-guide summaries — not verbatim Visa rulebook text
+  (proprietary/licensed) — to stay on solid legal ground while still
+  providing real domain value.
+- Three-layer architecture: (1) deterministic structural-completeness gate
+  (no LLM — checks required evidence slots aren't empty, deadline still
+  open), (2) criteria checklist data module, (3) LLM judgment layer for
+  content *sufficiency* only on criteria that passed the structural gate —
+  LLM calls are never wasted on trivially-checkable absence.
+- Pluggable `Provider` protocol; built-in OpenAI, Anthropic, and Ollama
+  (local/free) adapters; `FakeProvider` for deterministic CI testing.
+- Sync + async API (`check_evidence` / `acheck_evidence`).
+- Library + thin CLI, auto-detects piped (JSON) vs terminal (human-readable)
+  output.
+- **Adoption-focused additions** (explicitly requested by Jay: "do the best
+  so users can use our packages widely"): a zero-API-key `rules-only` mode
+  so a first-time visitor gets real value with no signup; Ollama support to
+  remove the "costs money to try" objection; async API for the FastAPI/async
+  webhook audience; framework integration snippets in docs, not just API
+  reference; GitHub topics + CI/PyPI/license badges for discoverability.
+- Explicitly out of v0.1 scope: Mastercard/Amex/Discover, auto-drafting the
+  rebuttal letter itself, direct network API submission integration.
+
+Spec self-reviewed (no placeholders/contradictions found) and committed.
+Initialized a local git repo for this workspace at this point (nothing
+pushed anywhere) specifically to track the docs/spec history going forward.
+
+**Next step:** Jay to review the written spec; once approved, move to
+`writing-plans` for the implementation plan.
