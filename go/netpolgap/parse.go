@@ -17,12 +17,19 @@ type LabelSelector struct {
 }
 
 // Matches reports whether a selector (given as matchLabels) selects an object
-// carrying the given labels. An empty/nil selector matches nothing here,
-// mirroring how Service.spec.selector and NetworkPolicy.spec.podSelector
-// behave when omitted — see rules.go for callers that special-case that.
+// carrying the given labels. LabelSelector is only used for
+// NetworkPolicy.spec.podSelector, where an empty/nil selector is defined by
+// Kubernetes to select every pod in the namespace (the standard way to write
+// a "default deny"/"applies to all" policy) — so an empty selector here
+// matches everything.
+//
+// This is deliberately the opposite of Service.spec.selector's empty-means-
+// nothing semantics; Services use their own plain map[string]string selector
+// and the separate selectorMatches helper in rules.go, not this type, so the
+// two are never conflated.
 func (s LabelSelector) Matches(labels map[string]string) bool {
 	if len(s.MatchLabels) == 0 {
-		return false
+		return true
 	}
 	for k, v := range s.MatchLabels {
 		if labels[k] != v {

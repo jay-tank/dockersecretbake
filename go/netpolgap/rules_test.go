@@ -81,6 +81,22 @@ func TestCheckManifest_EmptyPodSelectorIsDefaultDenyNotDead(t *testing.T) {
 	}
 }
 
+func TestCheckManifest_ServiceCoveredByEmptyPodSelector(t *testing.T) {
+	// Regression test: an empty NetworkPolicy podSelector ({}) means "select
+	// all pods in the namespace" per real Kubernetes semantics, so a Service
+	// whose pods fall under such a policy is covered and must NOT trigger
+	// NG002.
+	m := mustParse(t, "testdata/service-covered-by-empty-selector.yaml")
+	findings := CheckManifest(m)
+
+	if f := findCode(findings, "NG002"); f != nil {
+		t.Fatalf("did not expect NG002 for a service covered by an empty-podSelector policy, got %+v", f)
+	}
+	if len(findings) != 0 {
+		t.Fatalf("expected no findings at all, got %+v", findings)
+	}
+}
+
 func TestSelectorMatches(t *testing.T) {
 	cases := []struct {
 		name     string
