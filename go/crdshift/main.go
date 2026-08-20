@@ -42,7 +42,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		}
 		fmt.Fprintln(stdout, out)
 	} else {
-		fmt.Fprint(stdout, RenderText(findings))
+		fmt.Fprintln(stdout, RenderText(findings))
 	}
 
 	for _, f := range findings {
