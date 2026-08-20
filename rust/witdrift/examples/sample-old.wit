@@ -1,0 +1,13 @@
+package example:inventory@0.1.0;
+
+interface stock {
+    record item {
+        sku: string,
+        name: string,
+        quantity: u32,
+    }
+
+    lookup: func(sku: string) -> item;
+    restock: func(sku: string, amount: u32) -> u32;
+    remove: func(sku: string) -> bool;
+}
