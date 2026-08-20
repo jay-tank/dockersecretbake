@@ -1,0 +1,30 @@
+[
+  {
+    "id": "evt_bal_1",
+    "type": "customer.balance_transaction.created",
+    "created": 1700000000,
+    "data": {
+      "object": {
+        "id": "cbtxn_1",
+        "customer": "cus_D",
+        "amount": -5000,
+        "ending_balance": 5000,
+        "type": "adjustment"
+      }
+    }
+  },
+  {
+    "id": "evt_bal_2",
+    "type": "customer.balance_transaction.created",
+    "created": 1700000200,
+    "data": {
+      "object": {
+        "id": "cbtxn_2",
+        "customer": "cus_D",
+        "amount": -2000,
+        "ending_balance": 3000,
+        "type": "adjustment"
+      }
+    }
+  }
+]

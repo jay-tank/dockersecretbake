@@ -1,0 +1,42 @@
+[
+  {
+    "id": "evt_bal_1",
+    "type": "customer.balance_transaction.created",
+    "created": 1700000000,
+    "data": {
+      "object": {
+        "id": "cbtxn_1",
+        "customer": "cus_C",
+        "amount": -5000,
+        "ending_balance": 5000,
+        "type": "adjustment"
+      }
+    }
+  },
+  {
+    "id": "evt_charge_1",
+    "type": "charge.succeeded",
+    "created": 1700000100,
+    "data": {
+      "object": {
+        "id": "ch_1",
+        "customer": "cus_C",
+        "amount": 2000
+      }
+    }
+  },
+  {
+    "id": "evt_bal_2",
+    "type": "customer.balance_transaction.created",
+    "created": 1700000200,
+    "data": {
+      "object": {
+        "id": "cbtxn_2",
+        "customer": "cus_C",
+        "amount": 2000,
+        "ending_balance": 3000,
+        "type": "applied_to_invoice"
+      }
+    }
+  }
+]
