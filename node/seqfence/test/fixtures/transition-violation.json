@@ -1,0 +1,4 @@
+[
+  { "id": "evt_a", "resourceId": "shipment_1", "type": "shipment.delivered" },
+  { "id": "evt_b", "resourceId": "shipment_1", "type": "shipment.out_for_delivery" }
+]
