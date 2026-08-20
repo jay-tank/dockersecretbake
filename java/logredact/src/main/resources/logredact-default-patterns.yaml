@@ -1,0 +1,49 @@
+# logredact built-in sensitive-field-name patterns.
+#
+# Each entry is matched case-insensitively as a normalized substring against
+# the identifier name of a log-call argument (bare variable, field access, or
+# getter). Normalization lowercases the name and strips underscores/hyphens
+# before matching, so "api_key", "apiKey", and "API-KEY" all match "apikey".
+#
+# You can ship your own YAML file via --config and its lists are ADDED to
+# (not a replacement of) these defaults — see docs/USAGE.md.
+
+sensitivePatterns:
+  - password
+  - passwd
+  - pwd
+  - ssn
+  - socialsecurity
+  - creditcard
+  - cardnumber
+  - cvv
+  - cvc
+  - apikey
+  - secret
+  - token
+  - authorization
+  - authtoken
+  - email
+  - phone
+  - dob
+  - dateofbirth
+  - address
+  - bankaccount
+  - iban
+  - routingnumber
+
+# Method-name fragments that mark a call as a redaction/masking wrapper.
+# If a log argument is wrapped in one of these (e.g. mask(user.getPassword())),
+# it is NOT flagged.
+redactionWrappers:
+  - mask
+  - redact
+  - sanitize
+  - obfuscate
+  - anonymize
+
+# Method name suffixes that also count as redaction wrappers, e.g. a call to
+# a method named `toMasked()` or `getPasswordRedacted()`.
+redactionSuffixes:
+  - masked
+  - redacted
