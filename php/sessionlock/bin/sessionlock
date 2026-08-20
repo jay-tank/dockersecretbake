@@ -1,0 +1,66 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+$autoloadCandidates = [
+    __DIR__ . '/../vendor/autoload.php',
+    __DIR__ . '/../../../autoload.php',
+    __DIR__ . '/../../../../autoload.php',
+];
+
+$loaded = false;
+foreach ($autoloadCandidates as $candidate) {
+    if (is_file($candidate)) {
+        require $candidate;
+        $loaded = true;
+        break;
+    }
+}
+
+if (!$loaded) {
+    fwrite(STDERR, "sessionlock: could not find autoload.php -- run `composer install`.\n");
+    exit(1);
+}
+
+use SessionLock\Render;
+use SessionLock\Scanner;
+
+function sessionlock_usage(): string
+{
+    return "Usage: sessionlock check <path> [--json]\n";
+}
+
+$args = array_slice($argv, 1);
+
+if (count($args) < 1 || $args[0] !== 'check') {
+    fwrite(STDERR, sessionlock_usage());
+    exit(1);
+}
+
+$asJson = false;
+$path = null;
+
+foreach (array_slice($args, 1) as $arg) {
+    if ($arg === '--json') {
+        $asJson = true;
+    } elseif ($path === null) {
+        $path = $arg;
+    }
+}
+
+if ($path === null) {
+    fwrite(STDERR, sessionlock_usage());
+    exit(1);
+}
+
+if (!file_exists($path)) {
+    fwrite(STDERR, "sessionlock: path not found: {$path}\n");
+    exit(1);
+}
+
+$findings = Scanner::scanPath($path);
+
+echo $asJson ? Render::json($findings) : Render::text($findings);
+
+exit($findings === [] ? 0 : 1);
