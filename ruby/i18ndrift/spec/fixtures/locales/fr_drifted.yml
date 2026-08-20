@@ -1,0 +1,7 @@
+fr:
+  users:
+    show:
+      title: "Profil"
+  greeting: ""
+  nav:
+    home: "Accueil"
