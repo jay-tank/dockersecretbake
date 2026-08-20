@@ -1,0 +1,9 @@
+en:
+  users:
+    show:
+      title: "Profile"
+      edit_link: "Edit profile"
+  greeting: "Hello"
+  nav:
+    home: "Home"
+    settings: "Settings"

@@ -1,0 +1,9 @@
+fr:
+  users:
+    show:
+      title: "Profil"
+      edit_link: "Modifier le profil"
+  greeting: "Bonjour"
+  nav:
+    home: "Accueil"
+    settings: "Paramètres"

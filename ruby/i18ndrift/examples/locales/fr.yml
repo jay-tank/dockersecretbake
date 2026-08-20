@@ -1,0 +1,8 @@
+fr:
+  greeting: ""
+  users:
+    show:
+      title: "Profil"
+  nav:
+    home: "Accueil"
+    settings: "Paramètres"
