@@ -1,0 +1,23 @@
+{
+  "timeout": {
+    "type": "number",
+    "required": false,
+    "default": 30,
+    "description": "Request timeout in seconds."
+  },
+  "host": {
+    "type": "string",
+    "required": true,
+    "description": "Server hostname."
+  },
+  "retries": {
+    "type": "number",
+    "required": false,
+    "default": 3
+  },
+  "legacyMode": {
+    "type": "boolean",
+    "required": false,
+    "default": false
+  }
+}
