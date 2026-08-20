@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: checkout
+spec:
+  template:
+    metadata:
+      labels:
+        app: api
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  namespace: checkout
+spec:
+  template:
+    metadata:
+      labels:
+        app: worker
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  namespace: checkout
+spec:
+  selector:
+    app: api
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-worker
+  namespace: checkout
+spec:
+  podSelector:
+    matchLabels:
+      app: worker

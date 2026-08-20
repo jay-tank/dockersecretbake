@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: checkout
+spec:
+  template:
+    metadata:
+      labels:
+        app: api
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-api
+  namespace: checkout
+spec:
+  podSelector:
+    matchLabels:
+      app: api
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-legacy
+  namespace: checkout
+spec:
+  podSelector:
+    matchLabels:
+      app: legacy-batch
