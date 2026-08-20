@@ -1,0 +1,21 @@
+[
+  {
+    "id": "evt_inv_clean_1",
+    "type": "invoice.created",
+    "created": 1700000000,
+    "data": {
+      "object": {
+        "id": "in_clean_1",
+        "total": 3000,
+        "currency": "usd",
+        "customer": "cus_A",
+        "lines": {
+          "data": [
+            { "id": "il_1", "amount": 2000, "description": "Plan" },
+            { "id": "il_2", "amount": 1000, "description": "Tax" }
+          ]
+        }
+      }
+    }
+  }
+]

@@ -1,0 +1,58 @@
+[
+  {
+    "id": "evt_gift_bal_0",
+    "type": "customer.balance_transaction.created",
+    "created": 1700000000,
+    "data": {
+      "object": {
+        "id": "cbtxn_gift_0",
+        "customer": "cus_gift",
+        "amount": -14000,
+        "ending_balance": 14000,
+        "type": "adjustment"
+      }
+    }
+  },
+  {
+    "id": "evt_gift_bal_1",
+    "type": "customer.balance_transaction.created",
+    "created": 1700003600,
+    "data": {
+      "object": {
+        "id": "cbtxn_gift_1",
+        "customer": "cus_gift",
+        "amount": -1000,
+        "ending_balance": 13000,
+        "type": "applied_to_invoice"
+      }
+    }
+  },
+  {
+    "id": "evt_gift_bal_2",
+    "type": "customer.balance_transaction.created",
+    "created": 1700007200,
+    "data": {
+      "object": {
+        "id": "cbtxn_gift_2",
+        "customer": "cus_gift",
+        "amount": -1000,
+        "ending_balance": 11500,
+        "type": "applied_to_invoice"
+      }
+    }
+  },
+  {
+    "id": "evt_gift_bal_3",
+    "type": "customer.balance_transaction.created",
+    "created": 1700010800,
+    "data": {
+      "object": {
+        "id": "cbtxn_gift_3",
+        "customer": "cus_gift",
+        "amount": -1000,
+        "ending_balance": 10000,
+        "type": "applied_to_invoice"
+      }
+    }
+  }
+]

@@ -1,0 +1,30 @@
+[
+  {
+    "id": "evt_inv_clean_1",
+    "type": "invoice.finalized",
+    "created": 1700000000,
+    "data": {
+      "object": {
+        "id": "in_clean_1",
+        "total": 2000,
+        "customer": "cus_B",
+        "lines": {
+          "data": [
+            {
+              "id": "il_credit",
+              "amount": -2000,
+              "proration": true,
+              "period": { "start": 1700000000, "end": 1701000000 }
+            },
+            {
+              "id": "il_charge",
+              "amount": 4000,
+              "proration": true,
+              "period": { "start": 1700000000, "end": 1701000000 }
+            }
+          ]
+        }
+      }
+    }
+  }
+]
