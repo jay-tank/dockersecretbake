@@ -1,0 +1,30 @@
+[package]
+name = "serdedrift"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Flags serde struct/enum wire-format breaking changes (renamed/removed fields, dropped aliases) between two versions of Rust source."
+repository = "https://github.com/jay-tank/serdedrift"
+readme = "README.md"
+keywords = ["serde", "compatibility", "diff", "breaking-changes", "schema"]
+categories = ["command-line-utilities", "development-tools"]
+# The .rs files under examples/ and testdata/ are fixture *inputs* for
+# serdedrift itself (plain structs with serde derives, not meant to be
+# compiled standalone) — disable Cargo's example auto-discovery so it
+# doesn't try to build them as crates.
+autoexamples = false
+
+[lib]
+name = "serdedrift"
+path = "src/lib.rs"
+
+[[bin]]
+name = "serdedrift"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1.0.104"
+clap = { version = "4.6.6", features = ["derive"] }
+proc-macro2 = "1.0.107"
+quote = "1.0.47"
+syn = { version = "3.0.3", features = ["full", "extra-traits"] }
