@@ -78,6 +78,29 @@ PHP;
         $this->assertSame([], $findings);
     }
 
+    public function testFlagsWhenCloseCalledAfterLongOpTooLateToMatter(): void
+    {
+        // Ordering regression test: session_write_close() appears in the
+        // function, but AFTER the curl_exec() call -- so the lock was still
+        // held for the entire duration of the long-running operation. Prior
+        // to the ordering fix, the mere presence of a close call anywhere in
+        // the function suppressed this finding (a false negative on exactly
+        // the pattern SL001 exists to catch).
+        $source = <<<'PHP'
+<?php
+function handler() {
+    session_start();
+    curl_exec($ch);
+    session_write_close();
+}
+PHP;
+
+        $findings = Scanner::scanSource($source, 'test.php');
+
+        $this->assertCount(1, $findings);
+        $this->assertSame('SL001', $findings[0]->code);
+    }
+
     public function testNoFindingWhenSessionAbortCalled(): void
     {
         $source = <<<'PHP'

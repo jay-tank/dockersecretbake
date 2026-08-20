@@ -154,15 +154,20 @@ final class Scanner
             }
         }
 
+        // Single-pass, order-sensitive state machine: `lockHeld` becomes true
+        // on a lock-acquiring session_start() and false on a close call. A
+        // long-op call is only flagged if it is encountered while the lock
+        // is believed held at that point in the (source-order) walk. This
+        // fixes a false negative where a close call appearing anywhere in
+        // the function -- even AFTER the long-op call, too late to matter --
+        // used to suppress the finding.
         $state = new class {
-            public bool $hasSessionStart = false;
-            public bool $hasLongOp = false;
-            public bool $hasClose = false;
-            public ?int $sessionStartLine = null;
+            public bool $lockHeld = false;
+            public ?Finding $finding = null;
         };
 
-        $visitor = new class ($state, $scopeNode) extends NodeVisitorAbstract {
-            public function __construct(private $state, private Node $root)
+        $visitor = new class ($state, $scopeNode, $filename) extends NodeVisitorAbstract {
+            public function __construct(private $state, private Node $root, private string $filename)
             {
             }
 
@@ -174,29 +179,37 @@ final class Scanner
                     return NodeTraverser::DONT_TRAVERSE_CHILDREN;
                 }
 
+                // Once a finding has been recorded for this scope, no need
+                // to keep mutating state (first violation wins, matching
+                // prior single-finding-per-scope behavior).
+                if ($this->state->finding !== null) {
+                    return null;
+                }
+
                 if ($node instanceof FuncCall && $node->name instanceof Node\Name) {
                     $name = strtolower($node->name->toString());
 
                     if ($name === 'session_start') {
                         if (!Scanner::hasReadAndCloseTrue($node)) {
-                            $this->state->hasSessionStart = true;
-                            $this->state->sessionStartLine ??= $node->getLine();
+                            $this->state->lockHeld = true;
                         }
                     } elseif (in_array($name, Scanner::LONG_OP_FUNCTIONS, true)) {
-                        $this->state->hasLongOp = true;
+                        if ($this->state->lockHeld) {
+                            $this->state->finding = Scanner::makeFinding($this->filename, $node);
+                        }
                     } elseif ($name === 'file_get_contents') {
-                        if (Scanner::hasUrlLikeArgument($node)) {
-                            $this->state->hasLongOp = true;
+                        if ($this->state->lockHeld && Scanner::hasUrlLikeArgument($node)) {
+                            $this->state->finding = Scanner::makeFinding($this->filename, $node);
                         }
                     } elseif (in_array($name, Scanner::CLOSE_FUNCTIONS, true)) {
-                        $this->state->hasClose = true;
+                        $this->state->lockHeld = false;
                     }
                 }
 
                 if ($node instanceof MethodCall && $node->name instanceof Node\Identifier) {
                     $methodName = strtolower($node->name->toString());
-                    if (preg_match('/(request|fetch|http)/', $methodName) === 1) {
-                        $this->state->hasLongOp = true;
+                    if ($this->state->lockHeld && preg_match('/(request|fetch|http)/', $methodName) === 1) {
+                        $this->state->finding = Scanner::makeFinding($this->filename, $node);
                     }
                 }
 
@@ -208,18 +221,22 @@ final class Scanner
         $traverser->addVisitor($visitor);
         $traverser->traverse($stmts);
 
-        if ($state->hasSessionStart && $state->hasLongOp && !$state->hasClose) {
-            return new Finding(
-                $filename,
-                $state->sessionStartLine ?? $scopeNode->getLine(),
-                'SL001',
-                'session_start() is held across a long-running operation in this function '
-                . 'with no session_write_close()/session_abort() call -- concurrent requests '
-                . 'for the same session will block until this request finishes.'
-            );
-        }
+        return $state->finding;
+    }
 
-        return null;
+    /**
+     * @internal used by the inline visitor above
+     */
+    public static function makeFinding(string $filename, Node $longOpNode): Finding
+    {
+        return new Finding(
+            $filename,
+            $longOpNode->getLine(),
+            'SL001',
+            'session_start() is held across a long-running operation in this function '
+            . 'with no session_write_close()/session_abort() call before it -- concurrent '
+            . 'requests for the same session will block until this request finishes.'
+        );
     }
 
     /**

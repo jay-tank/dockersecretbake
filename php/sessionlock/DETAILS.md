@@ -64,14 +64,20 @@ data-flow/call-graph analysis. See "Explicitly out of scope" below.
      `http`, case-insensitively (e.g. `$client->sendRequest()`,
      `$http->get()`), covering the common HTTP-client-object pattern that a
      bare function-name check would miss.
-3. **No release call anywhere in the same scope**: neither
-   `session_write_close()` nor `session_abort()` appears in the function,
-   regardless of where the long-running operation sits relative to it. (A
-   release call anywhere in the function is enough to clear the finding —
-   v0.1 does not attempt to verify the release happens *before* the
-   long-running operation via control-flow analysis; see below.)
+3. **No release call before that long-op signal, in source order.** Detection
+   is a single-pass, order-sensitive state machine: a "lock held" flag is set
+   true by `session_start()` (without `read_and_close`) and set false by
+   `session_write_close()`/`session_abort()`. A long-op signal only fires
+   SL001 if the lock-held flag is still true at the point the long-op call is
+   encountered while walking the function body in source order. A close call
+   that appears *after* the long-op call does not clear anything retroactively
+   — it was too late to release the lock before the damage was done, so the
+   finding still fires. (If `session_start()` is called again later in the
+   same function without an intervening close, a subsequent long-op call is
+   evaluated fresh against that new state.)
 
-All three must hold in the same function for SL001 to fire.
+All conditions must hold at the same point in the same function for SL001 to
+fire.
 
 ## False-positive-avoidance guarantee
 
@@ -99,12 +105,17 @@ own; both (here, all three) conditions must coexist in one scope.
   `session_start()` and then calls function B which does the `curl_exec()`,
   v0.1 does not follow that call — matching the low-false-positive,
   single-scope pattern already proven in `fxguard`.
-- **Control-flow-ordering verification.** v0.1 checks for the *presence* of
-  a release call anywhere in the function, not that it occurs strictly
-  before the long-running operation on every code path. A release call
-  placed after the long-running operation (which would not actually help)
-  is treated the same as one placed before it. Tightening this to
-  path-sensitive analysis is a natural v0.2 candidate.
+- **Full control-flow (branch/loop) sensitivity.** v0.1 tracks lock-held
+  state via a single linear, source-order pass over the function body (the
+  same simplification as the scope-boundary approach above) rather than
+  proper path-sensitive analysis of every branch/loop path. A release call
+  inside one `if` branch but not another, for example, is not distinguished
+  per-path — the walk simply sees calls in textual order. This is a
+  deliberate v0.1 approximation; true control-flow-graph analysis is a
+  natural v0.2 candidate. (As of this fix, ordering *within* straight-line
+  code is respected: a close call must appear before the long-op call in
+  source order to suppress the finding — presence alone is no longer
+  sufficient.)
 - **Framework-specific session handling.** Laravel and Symfony layer their
   own session abstractions over PHP's native sessions; v0.1 targets raw
   `session_*()` function calls only.
@@ -120,8 +131,10 @@ Fixture-based, via PHPUnit (`tests/ScannerTest.php`, `tests/RenderTest.php`):
   `session_start()` anywhere in the function — zero findings.
 - A clean example: `session_start()` with only short session-array access,
   no long-running-operation signal — zero findings.
-- `session_start()` + long-op + explicit `session_write_close()` present —
-  not flagged.
+- `session_start()` + `session_write_close()` (before the long-op call) +
+  long-op — not flagged.
+- `session_start()` + long-op + `session_write_close()` (called AFTER the
+  long-op, too late to matter) — still flagged (ordering regression test).
 - `session_abort()` and `read_and_close` release variants — not flagged.
 - `sleep()`, `file_get_contents()` with a URL argument, and an
   HTTP-client-style method call as independent long-op signals.
