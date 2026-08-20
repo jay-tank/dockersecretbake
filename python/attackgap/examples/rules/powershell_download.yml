@@ -1,0 +1,18 @@
+title: Suspicious PowerShell Download Cradle
+id: 5c8f1e2a-1111-4a3d-9a2e-example0001
+status: stable
+description: Detects PowerShell being used to download and execute remote content.
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection:
+    Image|endswith: '\powershell.exe'
+    CommandLine|contains:
+      - 'DownloadString'
+      - 'IEX'
+  condition: selection
+level: high
+tags:
+  - attack.execution
+  - attack.t1059.001
