@@ -1,0 +1,19 @@
+# Ground truth this runbook is checked against.
+
+# Env vars actually defined for this service (e.g. dumped from your secrets
+# manager or .env.example) — anything the runbook references outside this
+# list is flagged as RR001.
+env_vars:
+  - DB_PASSWORD
+  - DB_HOST
+
+# Repo root used to resolve backtick-quoted file paths the runbook
+# mentions (RR002).
+repo_root: .
+
+# Per-tool flags your team has retired/renamed, e.g. after an AWS CLI v1 -> v2
+# migration (RR003).
+tools:
+  aws:
+    stale_flags:
+      - "--endpoint-url"
