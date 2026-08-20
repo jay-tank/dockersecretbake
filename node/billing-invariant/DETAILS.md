@@ -20,13 +20,17 @@ Three checks, each an independent rule module under `src/rules/`:
    customer (matched by absolute amount) is flagged.
 2. **Proration conservation** (`prorationConservation.ts`) — for each
    invoice event, finds all line items marked `proration: true` and
-   checks that their `period.start`/`period.end` windows form one
-   contiguous span with no gap and no overlap. Real Stripe plan-change
-   prorations always produce a matched credit/charge pair covering the
-   same window; a gap means the customer was under-billed, an overlap
-   means they were double-billed, and a lone unmatched proration item is
-   itself flagged as suspicious. Invoices with no proration-marked line
-   items are skipped.
+   groups them by their exact `period.start`/`period.end` window. Per
+   Stripe's docs, both sides of a plan-change proration share the
+   identical period window (not adjacent ones): the period "starts when
+   the proration was calculated, and ends at the period end of the
+   subscription". Each group must contain both a credit (negative
+   amount) and a charge (positive amount); a one-sided group, or a
+   proration item with no `period` to group by, is flagged. This is a
+   structural pairing check, not an exact-dollar-match check, since
+   computing the "expected" dollar amount would require the
+   subscription's independent plan rates. Invoices with no
+   proration-marked line items are skipped.
 3. **Invoice total match** (`invoiceTotal.ts`) — for each invoice event
    (`invoice.created` / `invoice.updated` / `invoice.finalized` /
    `invoice.paid`), checks `total === sum(lines.data[].amount)`.
@@ -50,8 +54,8 @@ dependency on `stripe`.
 
 `StripeInvoiceLineItem.period` (`{ start, end }`, Unix timestamps) is a
 real, standard Stripe field — every line item Stripe emits carries it —
-used by the proration-conservation rule to check period continuity
-without requiring any caller-supplied or invented values.
+used by the proration-conservation rule to group same-period credit/charge
+pairs, without requiring any caller-supplied or invented values.
 
 ## Module format
 

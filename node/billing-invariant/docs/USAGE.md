@@ -46,7 +46,8 @@ import {
 - `checkCreditConservation(events)` — credit-balance decreases without a
   matching charge/debit event.
 - `checkProrationConservation(events)` — proration line items on an
-  invoice whose periods have a gap, an overlap, or are missing a match.
+  invoice, grouped by shared `period`, where a group is missing its
+  offsetting credit or charge side (or has no `period` to group by).
 - `checkInvoiceTotal(events)` — invoice totals that don't match the sum of
   their line items.
 
@@ -68,11 +69,15 @@ Needs `customer.balance_transaction.created` / `.updated` events (with
 
 Needs invoice events (same shape as invoice-total input) whose line items
 include ones marked `proration: true`, each carrying a `period: { start,
-end }` (Unix timestamps — a real, standard Stripe line-item field). A
-real Stripe plan-change proration always produces a matched pair of
-proration line items — a credit for unused old-plan time and a charge for
-new-plan time — covering the same window. Invoices with no
-proration-marked line items are skipped.
+end }` (Unix timestamps — a real, standard Stripe line-item field). Per
+Stripe's own docs, a proration's period "starts when the proration was
+calculated, and ends at the period end of the subscription" — so a real
+Stripe plan-change proration produces a matched pair of proration line
+items covering the identical window: a credit for unused old-plan time
+and a charge for new-plan time. The rule groups proration items by exact
+period window and requires both a credit (negative amount) and a charge
+(positive amount) in each group. Invoices with no proration-marked line
+items are skipped.
 
 ### Invoice total input
 

@@ -12,18 +12,28 @@ function isInvoiceEvent(event: StripeEvent): event is StripeInvoiceEvent {
 /**
  * Real Stripe proration, when a subscription's plan changes mid-cycle,
  * produces a pair of line items on the resulting invoice, both marked
- * `proration: true`:
- *   1. A negative credit for the unused remaining time on the old plan,
- *      with `period` covering the change date through the old period end.
- *   2. A positive charge for the remaining time on the new plan, with
- *      `period` covering the same change-date-through-period-end window.
+ * `proration: true`, that share the SAME `period` window:
  *
- * Because both items describe the same span of time, their `period`
- * windows should be identical (or at minimum contiguous, with no gap and
- * no overlap). A gap means the customer was not billed for some time; an
- * overlap means the customer was billed twice for the same time. Either
- * is a real proration bug detectable purely from the invoice itself, with
- * no externally supplied "expected" value.
+ *   "For prorations, the period starts when the proration was calculated,
+ *   and ends at the period end of the subscription."
+ *   (https://docs.stripe.com/billing/scripts/stripe-authored/proration)
+ *
+ * Stripe's own worked example: a customer on a $30/mo plan upgrades to
+ * $60/mo on day 11 of a 30-day cycle. The invoice gets:
+ *   - Credit (old plan): -$20.00 for the remaining 20 days
+ *   - Charge (new plan): +$40.00 for the SAME remaining 20 days
+ *
+ * Both items cover the identical period window; only the sign/rate
+ * differs. So the correct invariant is a structural pairing check, not a
+ * period-continuity/gap-overlap check: group proration line items by
+ * their exact period window, and within each group require both a
+ * negative (credit) and a positive (charge) item. A one-sided group
+ * (all credits or all charges for a given window) indicates a proration
+ * bug - e.g. the customer was charged for the new plan but never
+ * credited for the old one, or vice versa.
+ *
+ * A proration item with no `period` at all can't be grouped, so it is
+ * flagged as unverifiable on its own.
  */
 export function checkProrationConservation(events: StripeEvent[]): Violation[] {
   const violations: Violation[] = [];
@@ -37,70 +47,52 @@ export function checkProrationConservation(events: StripeEvent[]): Violation[] {
 
     if (prorationItems.length === 0) continue;
 
-    if (prorationItems.length === 1) {
-      const item = prorationItems[0];
+    const withPeriod: StripeInvoiceLineItem[] = [];
+
+    for (const item of prorationItems) {
+      if (!item.period) {
+        violations.push({
+          rule: "proration-conservation",
+          message: `Invoice ${invoice.id} proration line item ${item.id} is missing a period, so it cannot be paired with an offsetting credit/charge.`,
+          eventIds: [event.id],
+          expected: 1,
+          actual: 0,
+        });
+        continue;
+      }
+      withPeriod.push(item);
+    }
+
+    // Group items sharing the identical period window.
+    const groups = new Map<string, StripeInvoiceLineItem[]>();
+    for (const item of withPeriod) {
+      const key = `${item.period!.start}-${item.period!.end}`;
+      const group = groups.get(key);
+      if (group) {
+        group.push(item);
+      } else {
+        groups.set(key, [item]);
+      }
+    }
+
+    for (const [key, group] of groups) {
+      const hasCredit = group.some((item) => item.amount < 0);
+      const hasCharge = group.some((item) => item.amount > 0);
+
+      if (hasCredit && hasCharge) continue;
+
+      const [start, end] = key.split("-");
+      const side = hasCredit ? "credit" : "charge";
+      const missing = hasCredit ? "charge" : "credit";
       violations.push({
         rule: "proration-conservation",
-        message: `Invoice ${invoice.id} has a lone proration line item (${item.id}) with no matching pair; a plan-change proration should produce a matched credit/charge pair.`,
+        message: `Invoice ${invoice.id} has a one-sided proration adjustment for period ${start}-${end}: only a ${side} was found with no offsetting ${missing}; expected both a credit and a charge for a plan-change proration.`,
         eventIds: [event.id],
         expected: 2,
-        actual: 1,
-      });
-      continue;
-    }
-
-    // Verify every item carries a period we can check.
-    const missingPeriod = prorationItems.find((item) => !item.period);
-    if (missingPeriod) {
-      violations.push({
-        rule: "proration-conservation",
-        message: `Invoice ${invoice.id} proration line item ${missingPeriod.id} is missing a period, so continuity cannot be verified.`,
-        eventIds: [event.id],
-        expected: 1,
-        actual: 0,
-      });
-      continue;
-    }
-
-    const gapOrOverlap = findGapOrOverlap(prorationItems);
-    if (gapOrOverlap !== null) {
-      violations.push({
-        rule: "proration-conservation",
-        message: `Invoice ${invoice.id} proration line items have a ${gapOrOverlap.kind} of ${gapOrOverlap.amount}s between periods (items ${gapOrOverlap.a} and ${gapOrOverlap.b}); proration periods should be contiguous with no gap or overlap.`,
-        eventIds: [event.id],
-        expected: 0,
-        actual: gapOrOverlap.amount,
+        actual: group.length,
       });
     }
   }
 
   return violations;
-}
-
-/**
- * Checks whether the sorted set of proration-marked line items forms a
- * single contiguous span. Sorts by period.start and compares each
- * adjacent pair's boundary: `end` of the earlier item should equal
- * `start` of the later item. Returns the first gap/overlap found, or null
- * if the items are perfectly contiguous.
- */
-function findGapOrOverlap(
-  items: StripeInvoiceLineItem[],
-): { kind: "gap" | "overlap"; amount: number; a: string; b: string } | null {
-  const sorted = [...items].sort((a, b) => (a.period!.start ?? 0) - (b.period!.start ?? 0));
-
-  for (let i = 0; i < sorted.length - 1; i++) {
-    const earlier = sorted[i];
-    const later = sorted[i + 1];
-    const earlierEnd = earlier.period!.end;
-    const laterStart = later.period!.start;
-
-    if (earlierEnd !== laterStart) {
-      const amount = Math.abs(laterStart - earlierEnd);
-      const kind = laterStart > earlierEnd ? "gap" : "overlap";
-      return { kind, amount, a: earlier.id, b: later.id };
-    }
-  }
-
-  return null;
 }

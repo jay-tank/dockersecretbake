@@ -5,12 +5,12 @@ import clean from "./fixtures/proration-clean.json" with { type: "json" };
 import violation from "./fixtures/proration-violation.json" with { type: "json" };
 
 describe("checkProrationConservation", () => {
-  it("returns no violations when proration line item periods are contiguous", () => {
+  it("returns no violations when a proration credit and charge share the same period", () => {
     const violations = checkProrationConservation(clean as StripeEvent[]);
     expect(violations).toHaveLength(0);
   });
 
-  it("flags an invoice whose proration line item periods have a gap", () => {
+  it("flags an invoice with a one-sided proration adjustment (charge with no offsetting credit)", () => {
     const violations = checkProrationConservation(violation as StripeEvent[]);
     expect(violations).toHaveLength(1);
     expect(violations[0]).toMatchObject({
@@ -19,7 +19,7 @@ describe("checkProrationConservation", () => {
     });
   });
 
-  it("flags an invoice with a lone unmatched proration line item", () => {
+  it("flags a lone proration line item with no period field", () => {
     const events: StripeEvent[] = [
       {
         id: "evt_inv_lone",
@@ -36,7 +36,6 @@ describe("checkProrationConservation", () => {
                   id: "il_lone",
                   amount: -2500,
                   proration: true,
-                  period: { start: 1700000000, end: 1701000000 },
                 },
               ],
             },

@@ -6,21 +6,21 @@
     "data": {
       "object": {
         "id": "in_clean_1",
-        "total": -1500,
+        "total": 2000,
         "customer": "cus_B",
         "lines": {
           "data": [
             {
               "id": "il_credit",
-              "amount": -2500,
+              "amount": -2000,
               "proration": true,
-              "period": { "start": 1700000000, "end": 1700500000 }
+              "period": { "start": 1700000000, "end": 1701000000 }
             },
             {
               "id": "il_charge",
-              "amount": 1000,
+              "amount": 4000,
               "proration": true,
-              "period": { "start": 1700500000, "end": 1701000000 }
+              "period": { "start": 1700000000, "end": 1701000000 }
             }
           ]
         }
