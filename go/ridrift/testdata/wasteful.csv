@@ -1,0 +1,4 @@
+id,type,family,region,monthly_commitment_usd,utilization_pct,coverage_pct,on_demand_spend_usd
+ri-under-1,RI,m5,us-east-1,1000,40.0,50.0,300.00
+sp-under-1,SavingsPlan,c6i,us-west-2,2000,55.0,60.0,0.00
+ri-gap-only,RI,r6g,eu-west-1,500,90.0,50.0,150.00

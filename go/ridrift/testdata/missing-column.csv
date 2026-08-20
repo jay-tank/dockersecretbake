@@ -1,0 +1,2 @@
+id,type,family,region,utilization_pct,coverage_pct,on_demand_spend_usd
+ri-1,RI,m5,us-east-1,40.0,50.0,300.00

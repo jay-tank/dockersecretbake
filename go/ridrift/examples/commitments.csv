@@ -1,0 +1,5 @@
+id,type,family,region,monthly_commitment_usd,utilization_pct,coverage_pct,on_demand_spend_usd
+ri-web-m5-use1,RI,m5,us-east-1,4200,91.0,88.0,50.00
+sp-batch-c6i-usw2,SavingsPlan,c6i,us-west-2,6000,38.0,42.0,0.00
+ri-cache-r6g-euw1,RI,r6g,eu-west-1,1800,95.0,55.0,900.00
+sp-legacy-m4-use1,SavingsPlan,m4,us-east-1,1200,20.0,25.0,0.00
