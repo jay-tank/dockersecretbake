@@ -152,3 +152,108 @@ pushed anywhere) specifically to track the docs/spec history going forward.
 
 **Next step:** Jay to review the written spec; once approved, move to
 `writing-plans` for the implementation plan.
+
+---
+
+## 2026-08-19/20 — Session 1 (cont'd): Implementation plan, build, GitHub push
+
+**Implementation plan** written to
+`docs/superpowers/plans/2026-08-19-disputeguard-implementation.md` — 12
+tasks covering scaffold/models, criteria, gate, Provider protocol +
+FakeProvider, real provider adapters, judgment orchestration, core API,
+render/CLI, examples, docs, CI, final verification.
+
+**Build — subagent-driven development, then a switch to inline execution.**
+Tasks 1-6 built via the `subagent-driven-development` skill (implementer +
+spec-compliance reviewer + code-quality reviewer per task, on branch
+`feature/disputeguard-v0.1`):
+- Task 1-5 approved cleanly (one minor note each, none blocking).
+- Task 6 (judgment orchestration): code-quality review caught genuine
+  sync/async duplication with no async test coverage — dispatched a fix
+  subagent, re-reviewed, approved.
+- **Caught and fixed:** the implementer subagents were adding
+  `Co-Authored-By: Claude` trailers to commits, violating the standing
+  Jay-only-authorship rule. Amended the latest commit, then rewrote the
+  entire branch history via `git filter-branch --msg-filter` to strip the
+  trailer from every earlier commit too, before continuing.
+
+**Jay flagged the process was too slow** (3 full subagent calls per task).
+Switched to direct/inline execution for the remaining work (Tasks 7-12) at
+Jay's request, prioritizing speed since the goal was "push ASAP."
+
+**Restructured to src-layout** (`src/disputeguard/` instead of a flat
+`disputeguard/disputeguard/`) per Jay's request for an industry-standard,
+lightweight structure — matches modern Python packaging (PyPA guide) and
+the equivalent Go/npm conventions. Had to fix `pyproject.toml`'s
+`license = "MIT"` (SPDX string form, needs newer `packaging`/`hatchling`
+than this environment has) to the classic `license = {text = "MIT"}` form,
+and had to add a minimal `README.md` early since `hatchling` refuses to
+build without one referenced in `pyproject.toml`.
+
+**Finished Tasks 7-12 inline:** core.py (scoring/verdict), render.py + cli.py
+(with a CLI test fix — subprocess-piped output is always non-tty, so the
+human-readable-output test was rewritten to call `cli.main()` in-process
+with `isatty` monkeypatched instead), examples/ (FastAPI + Django snippets),
+docs, CI workflow. **Verified end-to-end:** `python -m build` produces a
+real sdist+wheel, and installing *only* that wheel into a brand-new venv
+works for both the library import and the `disputeguard` CLI command.
+24 tests pass, 3 integration tests correctly skip without real credentials.
+
+**New standing memories saved** (in Claude's persistent memory, not just
+this file): [[utilities-vs-packages-separation]] (GitHub utilities are
+reference-only, packages are always fresh implementations — Jay stated this
+explicitly after the packages effort had already correctly avoided the
+opposite pattern once), [[packages-goal-and-strategy]] (overall goal/process
+recap), [[github-package-repo-conventions]] (naming: no prefix/postfix on
+repo names — matches PyPI/npm exactly; use GitHub topics + a `📦 ` 
+description prefix + a future profile-README split instead; verify name
+uniqueness against the ~148 utility repos first; standalone history via
+`git subtree split`; PAT via runtime env var or a local file, never in
+chat), and — most important — [[github-account-restriction]]: **`jay-tank`
+is the only account this workspace ever pushes to. `jay-speed` is Jay's
+separate company account and must never be touched, no exceptions, no
+asking.** This was added after a push attempt failed with a permission
+error that revealed the active PAT authenticated as `jay-speed` instead of
+`jay-tank` — Jay was explicit that the fix is always "get the right token,"
+never "retarget the operation."
+
+**GitHub push:** Extracted disputeguard's own commit history into a
+standalone repo (`git subtree split --prefix=disputeguard`, pulled into
+`/home/jay/jay-stack/revamp/disputeguard-repo`, renamed to `main`) so the
+public repo has clean, package-scoped history rather than the whole
+workspace's planning docs mixed in. Built an idempotent push script
+(handles: repo may already exist, `origin` remote may already exist from a
+partial prior attempt, a plain `git push` doesn't authenticate via
+`GH_TOKEN` so the token is embedded in the remote URL only transiently via
+a `trap ... EXIT` cleanup) with a hard safety check that refuses to run
+unless `gh api user` resolves to `jay-tank`. Iterated through several
+real failures with Jay live in a separate terminal: wrong account
+(`jay-speed`) → fixed with the account-restriction rule above; "unable to
+add remote" on retry → made repo-creation and remote-setup idempotent;
+username/password prompt on `git push` → fixed by embedding the token in
+the remote URL transiently. Script self-deletes on success and is placed at
+`/home/jay/push-disputeguard.sh` (needed a location Jay could run without
+`sudo`, since `/usr/local/bin` isn't writable without root and wasn't
+worth escalating for). **Result: `jay-tank/disputeguard` is live on
+GitHub** with the `📦 ` description and topics
+(`pypi-package`, `python`, `fintech`, `chargeback`, `dispute-resolution`,
+`llm`, `payments`) set.
+
+**Local workspace reorganized by language:** moved `disputeguard/` →
+`python/disputeguard/` inside this workspace (`git mv`, verified tests still
+pass from the new path, committed) so future packages can sit alongside it
+under `go/`, `node/`, etc. This is a **local-workspace-only** reorg — the
+already-published GitHub repo keeps `disputeguard` at its root (matching the
+PyPI-install-name convention), it is not renested under `python/`.
+
+**Documented the full push/publish process** at
+`docs/package-push-and-publish.md` — covers prerequisites, the GitHub push
+steps (account rule, naming, standalone-history extraction, the idempotent
+script pattern), and the complete PyPI publish steps (TestPyPI dry run,
+`build`, `twine check`, `twine upload`, tagging a release) — meant to be
+reused as-is for every future package, not rewritten from scratch each time.
+
+**Not yet done:** actual PyPI publish. Per standing rules, Claude will
+prepare and explain every command but won't run `twine upload` (or any
+other publish/auth'd command) without Jay's explicit per-command
+confirmation.

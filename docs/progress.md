@@ -2,8 +2,27 @@
 
 | Package | Ecosystem | Status | Notes |
 |---|---|---|---|
-| disputeguard | Python / PyPI | Spec approved, ready for implementation plan | AI-powered chargeback/dispute-evidence quality checker (Visa, top 5-6 reason codes). Verified genuine OSS gap (commercial-SaaS-only space today: Stripe Smart Disputes, Chargeflow, Lorikeet, Fini). Full design at `docs/superpowers/specs/2026-08-19-disputeguard-design.md`. |
-| tenantlatch | Python / PyPI | Design paused (mid-brainstorming) | Automatic SQLAlchemy tenant-scoping middleware. Name verified available on PyPI. Core design decisions locked — see `claude-conversation.md` for details. Paused in favor of disputeguard per Jay's request to prioritize a genuinely AI-needed gap; resume later. |
+| disputeguard | Python / PyPI | Built, tested, pushed to GitHub — **not yet published to PyPI** | AI-powered chargeback/dispute-evidence quality checker (Visa, top 5-6 reason codes). Verified genuine OSS gap (commercial-SaaS-only space today: Stripe Smart Disputes, Chargeflow, Lorikeet, Fini). Local path: `python/disputeguard/`. Live at [github.com/jay-tank/disputeguard](https://github.com/jay-tank/disputeguard). Full design at `docs/superpowers/specs/2026-08-19-disputeguard-design.md`, implementation plan at `docs/superpowers/plans/2026-08-19-disputeguard-implementation.md`, push/publish process at `docs/package-push-and-publish.md`. |
+| tenantlatch | Python / PyPI | Design paused (mid-brainstorming) | Automatic SQLAlchemy tenant-scoping middleware. Name verified available on PyPI. Core design decisions locked — see `claude-conversation.md` for details. Paused in favor of disputeguard per Jay's request to prioritize a genuinely AI-needed gap; resume later. Will live under `python/` once resumed. |
+
+## Folder structure
+
+Packages are organized by language/ecosystem under this workspace:
+
+```
+packages/
+  python/
+    disputeguard/     # this package's local build/dev copy
+  # go/, node/, etc. — added as packages target those ecosystems
+  docs/                # workspace-wide planning docs (this folder)
+```
+
+Note: the **published GitHub repo** for a package (e.g.
+`github.com/jay-tank/disputeguard`) is a separate, standalone git history
+extracted from this workspace (see `docs/package-push-and-publish.md`) —
+its root is the package itself (matching the PyPI/npm/Go-module convention
+that the repo root = the installable package), not nested under
+`python/`. The `python/` organization is for this local workspace only.
 
 ## Abandoned/rejected candidates (for reference, don't re-litigate)
 
