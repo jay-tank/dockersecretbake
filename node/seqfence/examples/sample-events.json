@@ -1,0 +1,5 @@
+[
+  { "id": "evt_ship_1", "resourceId": "shipment_42", "type": "shipment.created" },
+  { "id": "evt_ship_2", "resourceId": "shipment_42", "type": "shipment.delivered" },
+  { "id": "evt_ship_3", "resourceId": "shipment_42", "type": "shipment.out_for_delivery" }
+]

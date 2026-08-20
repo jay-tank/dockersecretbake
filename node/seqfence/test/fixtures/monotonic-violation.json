@@ -1,0 +1,5 @@
+[
+  { "id": "evt_1", "resourceId": "order_9", "type": "order.updated", "sequence": 1 },
+  { "id": "evt_3", "resourceId": "order_9", "type": "order.updated", "sequence": 3 },
+  { "id": "evt_2", "resourceId": "order_9", "type": "order.updated", "sequence": 2 }
+]
