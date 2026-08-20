@@ -1,0 +1,24 @@
+[package]
+name = "witdrift"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Flags breaking changes between two versions of a WIT interface definition."
+repository = "https://github.com/jay-tank/witdrift"
+readme = "README.md"
+keywords = ["wit", "wasm", "component-model", "diff", "breaking-changes"]
+categories = ["command-line-utilities", "development-tools"]
+
+[lib]
+name = "witdrift"
+path = "src/lib.rs"
+
+[[bin]]
+name = "witdrift"
+path = "src/main.rs"
+
+[dependencies]
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.151"
+wit-parser = "0.257.1"
+anyhow = "1.0"
