@@ -1,0 +1,4 @@
+[
+  { "id": 1, "name": "worker-1", "last_heartbeat_at": "2099-01-01T00:00:00Z" },
+  { "id": 2, "name": "worker-2", "last_heartbeat_at": "2020-01-01T00:00:00Z" }
+]
