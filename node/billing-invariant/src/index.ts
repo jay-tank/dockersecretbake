@@ -8,8 +8,6 @@ export type {
   StripeInvoiceEvent,
   StripeInvoiceObject,
   StripeInvoiceLineItem,
-  StripeSubscriptionEvent,
-  StripeSubscriptionObject,
   StripeBalanceTransactionEvent,
   StripeCustomerBalanceTransactionObject,
   StripeChargeEvent,

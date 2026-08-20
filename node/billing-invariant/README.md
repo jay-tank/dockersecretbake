@@ -50,8 +50,10 @@ expect(checkInvariants(events)).toHaveLength(0);
 - **Credit conservation** — a customer's credit balance never decreases
   without a matching charge/debit event accounting for it. Directly matches
   the cited real incident.
-- **Proration conservation** — a subscription plan change's proration line
-  items sum to the expected delta between old and new plan pricing.
+- **Proration conservation** — an invoice's proration-marked line items
+  (the credit for unused old-plan time and the charge for new-plan time
+  that Stripe generates on a mid-cycle plan change) cover a contiguous
+  period with no gap or overlap.
 - **Invoice total match** — an invoice's stated `total` equals the sum of
   its own line items.
 

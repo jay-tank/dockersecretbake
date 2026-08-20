@@ -45,8 +45,8 @@ import {
 
 - `checkCreditConservation(events)` — credit-balance decreases without a
   matching charge/debit event.
-- `checkProrationConservation(events)` — proration line items that don't
-  sum to the expected delta.
+- `checkProrationConservation(events)` — proration line items on an
+  invoice whose periods have a gap, an overlap, or are missing a match.
 - `checkInvoiceTotal(events)` — invoice totals that don't match the sum of
   their line items.
 
@@ -66,11 +66,13 @@ Needs `customer.balance_transaction.created` / `.updated` events (with
 
 ### Proration conservation input
 
-Needs `customer.subscription.updated` events whose `data.object` carries
-`proration_items` (an array of line items, each with `amount`) and
-`metadata.expected_proration_delta` (a string-encoded number — Stripe
-metadata values are always strings). Events missing either field are
-skipped.
+Needs invoice events (same shape as invoice-total input) whose line items
+include ones marked `proration: true`, each carrying a `period: { start,
+end }` (Unix timestamps — a real, standard Stripe line-item field). A
+real Stripe plan-change proration always produces a matched pair of
+proration line items — a credit for unused old-plan time and a charge for
+new-plan time — covering the same window. Invoices with no
+proration-marked line items are skipped.
 
 ### Invoice total input
 

@@ -12,6 +12,11 @@ export interface StripeInvoiceLineItem {
   description?: string | null;
   /** True when this line item is a proration adjustment. */
   proration?: boolean;
+  /** The time period this line item covers (Unix timestamps, seconds). */
+  period?: {
+    start: number;
+    end: number;
+  };
 }
 
 /** Subset of Stripe's Invoice object. */
@@ -32,36 +37,6 @@ export interface StripeInvoiceEvent {
   created: number;
   data: {
     object: StripeInvoiceObject;
-  };
-}
-
-/** Subset of Stripe's Subscription object relevant to proration. */
-export interface StripeSubscriptionObject {
-  id: string;
-  customer?: string | null;
-  /**
-   * Optional, non-standard extension field this library reads if present:
-   * the expected total proration delta for the plan change that produced
-   * this event (old plan price - new plan price, prorated for the
-   * remaining period). Most real integrations attach this via metadata or
-   * a side-channel when they want prorationConservation checked; if
-   * absent, the rule has nothing to check for this event.
-   */
-  metadata?: {
-    expected_proration_delta?: string;
-    [key: string]: string | undefined;
-  };
-  /** Proration line items associated with this subscription-update event. */
-  proration_items?: StripeInvoiceLineItem[];
-}
-
-/** `customer.subscription.updated` events. */
-export interface StripeSubscriptionEvent {
-  id: string;
-  type: "customer.subscription.updated";
-  created: number;
-  data: {
-    object: StripeSubscriptionObject;
   };
 }
 
@@ -115,7 +90,6 @@ export interface StripeChargeEvent {
 /** The union of every event shape this library understands. Unknown event types are ignored by every rule. */
 export type StripeEvent =
   | StripeInvoiceEvent
-  | StripeSubscriptionEvent
   | StripeBalanceTransactionEvent
   | StripeChargeEvent
   | { id: string; type: string; created: number; data: { object: Record<string, unknown> } };

@@ -19,10 +19,14 @@ Three checks, each an independent rule module under `src/rules/`:
    matching `charge.succeeded` / `credit_note.created` event for the same
    customer (matched by absolute amount) is flagged.
 2. **Proration conservation** (`prorationConservation.ts`) — for each
-   `customer.subscription.updated` event that carries `proration_items`
-   and a `metadata.expected_proration_delta`, checks the line items sum to
-   that expected delta. Events without both fields are skipped — there is
-   nothing to check without an expectation.
+   invoice event, finds all line items marked `proration: true` and
+   checks that their `period.start`/`period.end` windows form one
+   contiguous span with no gap and no overlap. Real Stripe plan-change
+   prorations always produce a matched credit/charge pair covering the
+   same window; a gap means the customer was under-billed, an overlap
+   means they were double-billed, and a lone unmatched proration item is
+   itself flagged as suspicious. Invoices with no proration-marked line
+   items are skipped.
 3. **Invoice total match** (`invoiceTotal.ts`) — for each invoice event
    (`invoice.created` / `invoice.updated` / `invoice.finalized` /
    `invoice.paid`), checks `total === sum(lines.data[].amount)`.
@@ -44,17 +48,10 @@ rule needs — not a mirror of the `stripe` npm package's type surface. This
 is a deliberate zero-dependency choice: the library has no runtime or type
 dependency on `stripe`.
 
-Two fields are non-standard extensions this library reads if present,
-since Stripe's raw webhook payload doesn't carry them:
-
-- `StripeSubscriptionObject.proration_items` — the proration line items
-  produced by a plan change. In a real integration these are typically
-  looked up from the subsequent invoice's line items and attached to the
-  subscription-update event before being passed to `checkInvariants`.
-- `StripeSubscriptionObject.metadata.expected_proration_delta` — the
-  caller's independently-computed expected delta to check the actual
-  proration items against. Without an expectation there is nothing to
-  verify, so events lacking it are skipped by that rule.
+`StripeInvoiceLineItem.period` (`{ start, end }`, Unix timestamps) is a
+real, standard Stripe field — every line item Stripe emits carries it —
+used by the proration-conservation rule to check period continuity
+without requiring any caller-supplied or invented values.
 
 ## Module format
 

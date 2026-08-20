@@ -5,29 +5,64 @@ import clean from "./fixtures/proration-clean.json" with { type: "json" };
 import violation from "./fixtures/proration-violation.json" with { type: "json" };
 
 describe("checkProrationConservation", () => {
-  it("returns no violations when proration line items sum to the expected delta", () => {
+  it("returns no violations when proration line item periods are contiguous", () => {
     const violations = checkProrationConservation(clean as StripeEvent[]);
     expect(violations).toHaveLength(0);
   });
 
-  it("flags a subscription update whose proration items don't sum to the expected delta", () => {
+  it("flags an invoice whose proration line item periods have a gap", () => {
     const violations = checkProrationConservation(violation as StripeEvent[]);
     expect(violations).toHaveLength(1);
     expect(violations[0]).toMatchObject({
       rule: "proration-conservation",
-      eventIds: ["evt_sub_bad_1"],
-      expected: -1500,
-      actual: -2000,
+      eventIds: ["evt_inv_bad_1"],
     });
   });
 
-  it("skips subscription events with no proration items or no expectation", () => {
+  it("flags an invoice with a lone unmatched proration line item", () => {
     const events: StripeEvent[] = [
       {
-        id: "evt_sub_noop",
-        type: "customer.subscription.updated",
+        id: "evt_inv_lone",
+        type: "invoice.finalized",
         created: 1,
-        data: { object: { id: "sub_noop", customer: "cus_x" } },
+        data: {
+          object: {
+            id: "in_lone",
+            total: -2500,
+            customer: "cus_x",
+            lines: {
+              data: [
+                {
+                  id: "il_lone",
+                  amount: -2500,
+                  proration: true,
+                  period: { start: 1700000000, end: 1701000000 },
+                },
+              ],
+            },
+          },
+        },
+      },
+    ];
+    const violations = checkProrationConservation(events);
+    expect(violations).toHaveLength(1);
+    expect(violations[0]).toMatchObject({ rule: "proration-conservation", eventIds: ["evt_inv_lone"] });
+  });
+
+  it("skips invoice events with no proration-marked line items", () => {
+    const events: StripeEvent[] = [
+      {
+        id: "evt_inv_noop",
+        type: "invoice.finalized",
+        created: 1,
+        data: {
+          object: {
+            id: "in_noop",
+            total: 1000,
+            customer: "cus_x",
+            lines: { data: [{ id: "il_1", amount: 1000 }] },
+          },
+        },
       },
     ];
     expect(checkProrationConservation(events)).toHaveLength(0);

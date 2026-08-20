@@ -1,17 +1,29 @@
 [
   {
-    "id": "evt_sub_clean_1",
-    "type": "customer.subscription.updated",
+    "id": "evt_inv_clean_1",
+    "type": "invoice.finalized",
     "created": 1700000000,
     "data": {
       "object": {
-        "id": "sub_clean_1",
+        "id": "in_clean_1",
+        "total": -1500,
         "customer": "cus_B",
-        "metadata": { "expected_proration_delta": "-1500" },
-        "proration_items": [
-          { "id": "il_p1", "amount": -2500, "proration": true },
-          { "id": "il_p2", "amount": 1000, "proration": true }
-        ]
+        "lines": {
+          "data": [
+            {
+              "id": "il_credit",
+              "amount": -2500,
+              "proration": true,
+              "period": { "start": 1700000000, "end": 1700500000 }
+            },
+            {
+              "id": "il_charge",
+              "amount": 1000,
+              "proration": true,
+              "period": { "start": 1700500000, "end": 1701000000 }
+            }
+          ]
+        }
       }
     }
   }
