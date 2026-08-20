@@ -1,0 +1,18 @@
+[
+  {
+    "id": "evt_sub_bad_1",
+    "type": "customer.subscription.updated",
+    "created": 1700000000,
+    "data": {
+      "object": {
+        "id": "sub_bad_1",
+        "customer": "cus_B",
+        "metadata": { "expected_proration_delta": "-1500" },
+        "proration_items": [
+          { "id": "il_p1", "amount": -2500, "proration": true },
+          { "id": "il_p2", "amount": 500, "proration": true }
+        ]
+      }
+    }
+  }
+]
