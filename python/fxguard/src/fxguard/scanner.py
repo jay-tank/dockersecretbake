@@ -28,12 +28,6 @@ from .models import Finding
 _TWO_DP_FORMAT_SUFFIXES = (".2f", ".2F")
 
 
-class _ScopeCollector(ast.NodeVisitor):
-    """Collects, for one function/module scope, its own statements only
-    (not nested function bodies), which are then AST-walked separately.
-    """
-
-
 def _iter_scopes(tree: ast.AST):
     """Yield (scope_node, statements) for the module body and every
     function/async function body, where `statements` excludes the bodies
