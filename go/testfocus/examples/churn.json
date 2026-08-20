@@ -1,0 +1,5 @@
+{
+  "github.com/example/app/internal/billing/reconcile.go": 20,
+  "github.com/example/app/internal/billing/invoice.go": 10,
+  "github.com/example/app/internal/billing/util.go": 5
+}
