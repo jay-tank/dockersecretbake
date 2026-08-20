@@ -1,0 +1,5 @@
+package witdrift:wd002@0.2.0;
+
+interface api {
+    greet: func(name: string, loud: bool) -> string;
+}

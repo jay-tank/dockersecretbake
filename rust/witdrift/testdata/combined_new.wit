@@ -1,0 +1,11 @@
+package witdrift:combined@0.2.0;
+
+interface api {
+    record point {
+        x: u32,
+        y: u32,
+    }
+
+    greet: func(name: string, loud: bool) -> string;
+    origin: func() -> point;
+}

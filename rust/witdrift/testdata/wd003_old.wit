@@ -1,0 +1,11 @@
+package witdrift:wd003@0.1.0;
+
+interface api {
+    record point {
+        x: u32,
+        y: u32,
+        z: u32,
+    }
+
+    origin: func() -> point;
+}

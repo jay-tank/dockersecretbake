@@ -1,0 +1,12 @@
+package witdrift:clean@0.2.0;
+
+interface api {
+    record point {
+        x: u32,
+        y: u32,
+    }
+
+    add: func(a: u32, b: u32) -> u32;
+    origin: func() -> point;
+    subtract: func(a: u32, b: u32) -> u32;
+}
