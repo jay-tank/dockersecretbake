@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: checkout
+  namespace: payments
+  labels:
+    app: checkout
+spec:
+  replicas: 3
+  template:
+    spec:
+      containers:
+        - name: checkout
+          image: registry.example.com/checkout:1.4.0
+          resources:
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: checkout-config
+  namespace: payments
+data:
+  FEATURE_FLAG_NEW_LEDGER: "true"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ledger-sync
+  namespace: payments
+spec:
+  replicas: 2
+  template:
+    spec:
+      containers:
+        - name: ledger-sync
+          image: registry.example.com/ledger-sync:2.1.0
