@@ -1,0 +1,59 @@
+{
+  "name": "graphqln1",
+  "version": "0.1.0",
+  "description": "Static analyzer CLI that flags GraphQL resolver functions performing an N+1 query pattern instead of batching via DataLoader.",
+  "license": "MIT",
+  "author": "Jay",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "graphqln1": "./dist/cli.cjs"
+  },
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup && tsc --emitDeclarationOnly --declaration --outDir dist && cp dist/index.d.ts dist/index.d.cts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "graphql",
+    "n+1",
+    "dataloader",
+    "resolver",
+    "static-analysis",
+    "lint",
+    "cli",
+    "apollo-server",
+    "graphql-js"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ts-morph": "^28.0.0",
+    "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.2.0",
+    "dataloader": "^2.2.3",
+    "tsup": "^8.5.1",
+    "vitest": "^4.1.11"
+  }
+}
