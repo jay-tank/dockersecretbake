@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "finetuneleak"
+version = "0.1.0"
+description = "Scans LLM fine-tuning dataset files (JSONL/CSV) for PII and secret-looking values before you fine-tune a model on them."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Jay" }]
+keywords = ["fine-tuning", "llm", "pii", "secrets-detection", "jsonl", "data-security", "machine-learning"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Topic :: Security",
+  "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+finetuneleak = "finetuneleak.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/finetuneleak"]
