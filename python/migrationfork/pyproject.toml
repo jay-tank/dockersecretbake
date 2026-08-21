@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "migrationfork"
+version = "0.1.0"
+description = "Zero-DB static analyzer that detects forked, cycled, or dangling database migration histories (Alembic and Django) before you run them."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Jay" }]
+keywords = ["alembic", "django", "migrations", "static-analysis", "linter", "ci", "pre-commit", "database"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Topic :: Database",
+  "Topic :: Software Development :: Quality Assurance",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+migrationfork = "migrationfork.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/migrationfork"]
