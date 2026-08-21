@@ -1,0 +1,8 @@
+{
+  "retryPolicy": {
+    "InitialBackoff": "0.1s",
+    "MaxBackoff": "5s",
+    "BackoffMultiplier": 2.0,
+    "RetryableStatusCodes": ["UNAVAILABLE"]
+  }
+}

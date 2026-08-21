@@ -1,0 +1,14 @@
+{
+  "methodConfig": [
+    {
+      "name": [{ "service": "payments.PaymentService" }],
+      "retryPolicy": {
+        "MaxAttempts": 0,
+        "InitialBackoff": "0.5s",
+        "MaxBackoff": "0.5s",
+        "BackoffMultiplier": 1.0,
+        "RetryableStatusCodes": ["UNAVAILABLE"]
+      }
+    }
+  ]
+}
