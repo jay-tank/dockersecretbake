@@ -1,0 +1,33 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "helpdrift"
+version = "0.1.0"
+description = "Diffs a CLI tool's real --help output against the usage block documented in its own README.md."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Jay" }]
+keywords = ["cli", "readme", "documentation", "drift", "help", "doc-testing"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Topic :: Documentation",
+  "Topic :: Software Development :: Quality Assurance",
+  "Topic :: Software Development :: Testing",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+helpdrift = "helpdrift.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/helpdrift"]
