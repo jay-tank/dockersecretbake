@@ -1,0 +1,17 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: db-migration-lock
+  namespace: data
+spec:
+  schedule: "* * * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+            - name: migrate
+              image: busybox
+              command: ["sh", "-c", "migrate.sh"]
+          restartPolicy: OnFailure
