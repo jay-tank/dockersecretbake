@@ -1,0 +1,8 @@
+[package]
+name = "example-rust-crate"
+version = "2.1.0"
+edition = "2021"
+description = "Example fixture used in changelogdrift's README and integration tests."
+
+[dependencies]
+serde = "1.0"

@@ -1,0 +1,8 @@
+[project]
+name = "example-python-package"
+version = "0.4.0"
+description = "Example fixture used in changelogdrift's README and integration tests."
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
