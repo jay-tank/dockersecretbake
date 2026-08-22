@@ -160,6 +160,134 @@ project rules, Claude will show every command but never run an actual
   PyPI rejects re-uploading an existing version number outright, so the
   version bump has to happen first.
 
+## 3. npm publish (Node.js packages)
+
+Like PyPI, **this is effectively one-way** — npm allows unpublishing only
+within 72 hours of a first publish, and never allows reusing a version
+number afterward even if unpublished. Claude will show every command but
+never run an actual `npm publish` without Jay's explicit go-ahead, and Jay
+runs the actual authenticated command himself per [[push-script-token-workflow]]
+(same as the GitHub PAT — tokens are never typed into chat or handled by Claude).
+
+### Account and token setup (once)
+
+1. **Create an npm account**: https://www.npmjs.com/signup. Enable 2FA
+   (npm requires it for publishing as of the 2026 security changes).
+2. **No organization is required.** An npm org only grants a `@scope/`
+   name prefix and team management — it has nothing to do with
+   public-vs-private visibility, and org access tokens don't even grant
+   package-publish rights. Publish plain, unscoped package names directly
+   under the personal account unless a scope is specifically wanted.
+3. **Generate a token**: only **Granular Access Tokens** exist now (classic
+   tokens were removed Nov 2025) — profile → Access Tokens → Generate New
+   Token → Granular Access Token → Read and write → Packages/scopes:
+   "All packages" (a brand-new package can't be scoped to itself yet) →
+   Organizations: "No access" → set an expiration (required).
+
+### Step-by-step publish
+
+1. **Verify the name is free**: `curl -s -o /dev/null -w '%{http_code}' https://registry.npmjs.org/<name>` → `404` means available.
+2. **`cd` into the extracted standalone repo** (`packages/repos/<name>-repo/`) —
+   publishing from the wrong directory (e.g. `$HOME`) fails with `ENOENT
+   Could not read package.json`.
+3. **Install deps and build before publishing** — the standalone repo's
+   `dist/` is gitignored (correctly, source of truth is `src/`), so it
+   does not exist until built. **This is the single most important
+   gotcha**: `npm publish` will happily tar up whatever `files` it finds
+   with no error if `dist/` is missing, silently producing a broken
+   3-file tarball (just `LICENSE`/`README.md`/`package.json`, no code at
+   all) that installs but can't be `require()`d. Always:
+   ```bash
+   cd packages/repos/<name>-repo
+   npm install
+   npm run build
+   ls dist/   # sanity-check it's actually populated (ESM + CJS + .d.ts)
+   ```
+4. **Log in** (interactive, prompts for 2FA — nothing typed in chat):
+   ```bash
+   npm login
+   ```
+5. **Dry-run first** to inspect exactly what will be published:
+   ```bash
+   npm publish --access public --dry-run
+   ```
+   Confirm the "Tarball Contents" list includes `dist/` files, not just
+   the 3 root files — that was the exact failure mode caught on
+   billing-invariant's first attempt.
+6. **Publish for real**:
+   ```bash
+   npm publish --access public
+   ```
+7. **Verify end-to-end** — don't trust the "npm notice" success output alone:
+   ```bash
+   curl -s https://registry.npmjs.org/<name>/<version>   # confirm live on registry
+   mkdir -p /tmp/<name>-install-test && cd /tmp/<name>-install-test
+   npm init -y && npm install <name>
+   node -e "console.log(Object.keys(require('<name>')))"   # confirms it actually works when required
+   ```
+8. **Tag the release** the same way as PyPI (step 10 above).
+
+### After the first publish
+
+- Add an npm version badge to the package's README
+  (`https://img.shields.io/npm/v/<name>.svg`, linking to the npm project page).
+- Update the GitHub repo's homepage field to the npm URL if not already
+  set by the push script.
+- Future releases: bump `version` in `package.json`, repeat steps 2-8.
+
+## 4. Go module publish (Go packages)
+
+The simplest of all three ecosystems — **no registry upload, no account,
+no token at all.** `pkg.go.dev` and the module proxy (`proxy.golang.org`)
+work purely off git tags on the public GitHub repo.
+
+1. Tag and push the release from the standalone repo:
+   ```bash
+   cd packages/repos/<name>-repo
+   git tag v0.1.0
+   git push origin v0.1.0
+   ```
+2. Trigger the module proxy to fetch and cache it (no auth needed):
+   ```bash
+   export PATH=$PATH:/home/jay/.local/go/bin
+   GOPROXY=https://proxy.golang.org GO111MODULE=on go list -m github.com/jay-tank/<name>@v0.1.0
+   ```
+3. Confirm the proxy actually has it (this is the part that matters —
+   `pkg.go.dev`'s own web page can lag behind the proxy by several
+   minutes, so don't treat a 404 on the pkg.go.dev page alone as failure):
+   ```bash
+   curl -s https://proxy.golang.org/github.com/jay-tank/<name>/@v/list
+   ```
+4. If `pkg.go.dev/github.com/jay-tank/<name>` still 404s after a few
+   minutes, use the "Request '<module>'" button shown on that page — it
+   explicitly triggers indexing.
+5. Set the GitHub repo's homepage to the pkg.go.dev page:
+   ```bash
+   gh repo edit jay-tank/<name> --homepage "https://pkg.go.dev/github.com/jay-tank/<name>"
+   ```
+   (requires `gh auth status` to show `jay-tank` — if it 404s on a repo
+   that definitely exists, `gh` is very likely authenticated as the wrong
+   account or logged out; check before assuming the repo is broken.)
+
+## 5. Packagist publish (PHP packages)
+
+Requires a free Packagist account (GitHub OAuth login is fastest — no new
+password), but no separate token/CLI tool beyond `git tag`.
+
+1. Sign in at https://packagist.org with the `jay-tank` GitHub account.
+2. Tag and push the release the same way as Go:
+   ```bash
+   cd packages/repos/<name>-repo
+   git tag v0.1.0
+   git push origin v0.1.0
+   ```
+3. Submit the package at https://packagist.org/packages/submit, pasting
+   the GitHub URL (`https://github.com/jay-tank/<name>`) — Packagist reads
+   the package name/description/license straight from `composer.json`.
+4. Click the one-click "GitHub Hook" button Packagist shows right after
+   submission, authorizing it so future tags auto-publish without a
+   manual resubmit each release.
+
 ## Registries reference
 
 | Ecosystem | Registry | Account needed | Upload tool |
@@ -167,4 +295,5 @@ project rules, Claude will show every command but never run an actual
 | Python | [pypi.org](https://pypi.org) (+ [test.pypi.org](https://test.pypi.org) for dry runs) | PyPI account + API token | `twine` |
 | Node.js | [npmjs.com](https://www.npmjs.com) | npm account + auth token | `npm publish` |
 | Go | [pkg.go.dev](https://pkg.go.dev) (proxied automatically from the module's git tags — no separate upload step) | none beyond GitHub | `git tag` + `go list -m` to trigger indexing |
+| PHP | [packagist.org](https://packagist.org) | Packagist account (GitHub OAuth) | `git tag` + one-time package submit + GitHub webhook |
 | GitHub (all) | [github.com](https://github.com) | `jay-tank` account, PAT with repo scope | `gh` CLI |
