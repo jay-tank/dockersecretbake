@@ -1,0 +1,7 @@
+{
+  "templates": [
+    "User <*> logged in from <*>",
+    "Shutting down gracefully",
+    "Payment of <*> processed for order <*>"
+  ]
+}
