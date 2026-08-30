@@ -1,0 +1,24 @@
+{
+  "Resources": {
+    "PaymentsQueue": {
+      "Type": "AWS::SQS::Queue",
+      "Properties": {
+        "QueueName": "payments-queue",
+        "VisibilityTimeout": 60
+      }
+    },
+    "PaymentsQueueDLQ": {
+      "Type": "AWS::SQS::Queue",
+      "Properties": {
+        "QueueName": "payments-queue-dlq",
+        "VisibilityTimeout": 15
+      }
+    },
+    "PaymentsBucket": {
+      "Type": "AWS::S3::Bucket",
+      "Properties": {
+        "BucketName": "unrelated-bucket"
+      }
+    }
+  }
+}

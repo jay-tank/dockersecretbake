@@ -1,0 +1,13 @@
+Resources:
+  ShipmentsQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: shipments-queue
+      VisibilityTimeout: 45
+  ShipmentsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: shipments-bucket
+Outputs:
+  QueueArn:
+    Value: !GetAtt ShipmentsQueue.Arn
