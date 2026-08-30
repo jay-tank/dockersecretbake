@@ -1,0 +1,10 @@
+{
+  "name": "sample-project",
+  "version": "1.0.0",
+  "dependencies": {
+    "direct-clean": "^1.0.0",
+    "direct-with-postinstall": "^2.0.0",
+    "@scope/scoped-native": "^1.0.0",
+    "denylisted-pkg": "^1.0.0"
+  }
+}

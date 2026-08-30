@@ -1,0 +1,7 @@
+{
+  "name": "clean-project",
+  "version": "1.0.0",
+  "dependencies": {
+    "direct-clean": "^1.0.0"
+  }
+}

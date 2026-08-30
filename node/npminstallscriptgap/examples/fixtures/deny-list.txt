@@ -1,0 +1,2 @@
+# Packages that must always fail the scan if they carry an install script.
+denylisted-pkg
