@@ -1,0 +1,11 @@
+# Example .bash_history with no secret-shaped command-line arguments.
+
+cd ~/projects/api-client
+ls -la
+git status
+npm install
+export LOG_LEVEL=debug
+export NODE_ENV=production
+echo "hello world"
+git commit -m "fix bug"
+mysql -h localhost -u root -p
