@@ -1,0 +1,15 @@
+# Example .bash_history showing the shapes shellhistleak flags.
+# All values below are obviously-fake, non-functional placeholders chosen
+# only to illustrate the detected pattern shapes -- none are, or resemble,
+# any real credential.
+
+cd ~/projects/api-client
+ls -la
+git status
+curl -H "Authorization: Bearer sk-thisisatestkeynotreal1234567890" https://api.example.com/v1/status
+export AWS_SECRET_ACCESS_KEY=notarealsecretvalue1234567890AB
+psql "postgres://dbuser:notarealpassword123@db.example.com:5432/mydb"
+mysql -uroot -pNotARealPassword123
+git clone https://jay-tank:ghp_notarealtoken1234567890ABCDEF@github.com/jay-tank/privaterepo.git
+npm install
+git commit -m "fix bug"
