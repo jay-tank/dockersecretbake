@@ -1,0 +1,6 @@
+: 1700000000:0;cd /home/jay/projects
+: 1700000001:0;ls -la
+: 1700000002:0;curl -H "Authorization: Bearer sk-thisisatestkeynotreal1234567890" https://api.example.com/v1/status
+: 1700000003:0;export DB_PASSWORD=notarealpassword987
+: 1700000004:0;echo "benign line"
+: 1700000005:0;git push origin main
