@@ -1,0 +1,18 @@
+groups:
+  - name: api-alerts
+    rules:
+      - alert: HighErrorRate
+        expr: rate(http_requests_total{status=~"5.."}[5m]) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "API error rate is above threshold"
+          description: "Page the on-call engineer immediately."
+      - alert: DiskSpaceLow
+        expr: node_filesystem_avail_bytes / node_filesystem_size_bytes < 0.2
+        for: 1h30m
+        labels:
+          severity: info
+        annotations:
+          summary: "Disk space is getting low"

@@ -1,0 +1,5 @@
+groups:
+  - name: recording-only
+    rules:
+      - record: job:http_requests:rate5m
+        expr: sum(rate(http_requests_total[5m])) by (job)
