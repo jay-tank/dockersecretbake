@@ -1,0 +1,22 @@
+openapi: 3.0.3
+info:
+  title: Clean Example API
+  version: 1.0.0
+paths:
+  /users:
+    get:
+      summary: List users
+      responses:
+        "200":
+          description: OK
+    post:
+      summary: Create a user
+      responses:
+        "201":
+          description: Created
+  /users/{id}:
+    get:
+      summary: Get a user by id
+      responses:
+        "200":
+          description: OK
