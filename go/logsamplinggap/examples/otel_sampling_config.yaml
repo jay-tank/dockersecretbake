@@ -1,0 +1,3 @@
+processors:
+  logs:
+    sample_rate: 0.1
