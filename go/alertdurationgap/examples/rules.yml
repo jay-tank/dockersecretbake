@@ -1,0 +1,26 @@
+groups:
+  - name: mixed-group
+    rules:
+      - record: job:http_requests:rate5m
+        expr: sum(rate(http_requests_total[5m])) by (job)
+      - alert: PagingAlertNoFor
+        expr: up == 0
+        labels:
+          severity: critical
+        annotations:
+          summary: "Target is down, page immediately"
+      - alert: LowPriorityNoFor
+        expr: node_load1 > 4
+        labels:
+          severity: info
+        annotations:
+          summary: "Load is elevated"
+      - alert: ZeroForAlert
+        expr: up == 0
+        for: 0s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Target is down"
+      - record: job:node_load:avg
+        expr: avg(node_load1) by (job)
