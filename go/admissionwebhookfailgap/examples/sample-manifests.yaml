@@ -1,0 +1,39 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingWebhookConfiguration
+metadata:
+  name: gatekeeper-validating-webhook-configuration
+webhooks:
+  - name: validation.gatekeeper.sh
+    failurePolicy: Ignore
+    rules:
+      - apiGroups: ["*"]
+        apiVersions: ["*"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["*"]
+    clientConfig:
+      service:
+        name: gatekeeper-webhook-service
+        namespace: gatekeeper-system
+        path: /v1/admit
+# A non-critical-named mutating webhook (a sidecar injector) explicitly set
+# to Ignore. This is a legitimate, common use of Ignore — a sidecar isn't
+# injected if the webhook is briefly unavailable, which is an acceptable
+# degradation — so it's AW002 (warning), not AW001 (blocker).
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingWebhookConfiguration
+metadata:
+  name: sidecar-injector-webhook-cfg
+webhooks:
+  - name: sidecar-injector.example.com
+    failurePolicy: Ignore
+    rules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE"]
+        resources: ["pods"]
+    clientConfig:
+      service:
+        name: sidecar-injector-webhook-svc
+        namespace: sidecar-injector
+        path: /inject
