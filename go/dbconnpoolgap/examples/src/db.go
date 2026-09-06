@@ -12,3 +12,7 @@ func connectBad() {
 	db.SetMaxIdleConns(5)
 	_ = db
 }
+
+func main() {
+	connectBad()
+}
