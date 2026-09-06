@@ -1,0 +1,21 @@
+# A Kyverno-style policy webhook with no failurePolicy field at all.
+# admissionregistration.k8s.io/v1 defaults an absent failurePolicy to Fail,
+# so on its own this manifest would be clean under the verified default —
+# this fixture exists to exercise that default-resolution path directly
+# alongside kyverno-explicit-ignore.yaml, which is the actual AW001 case.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingWebhookConfiguration
+metadata:
+  name: kyverno-policy-validating-webhook-cfg
+webhooks:
+  - name: validate-policy.kyverno.svc
+    rules:
+      - apiGroups: ["*"]
+        apiVersions: ["*"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["*"]
+    clientConfig:
+      service:
+        name: kyverno-svc
+        namespace: kyverno
+        path: /validate

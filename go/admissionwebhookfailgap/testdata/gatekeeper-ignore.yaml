@@ -1,0 +1,21 @@
+# Modeled on OPA Gatekeeper's own ValidatingWebhookConfiguration, which
+# ships with failurePolicy: Ignore by default (Gatekeeper's own docs
+# acknowledge this trade-off — see DETAILS.md). This is the canonical AW001
+# case: a security-critical webhook that fails open.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingWebhookConfiguration
+metadata:
+  name: gatekeeper-validating-webhook-configuration
+webhooks:
+  - name: validation.gatekeeper.sh
+    failurePolicy: Ignore
+    rules:
+      - apiGroups: ["*"]
+        apiVersions: ["*"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["*"]
+    clientConfig:
+      service:
+        name: gatekeeper-webhook-service
+        namespace: gatekeeper-system
+        path: /v1/admit
