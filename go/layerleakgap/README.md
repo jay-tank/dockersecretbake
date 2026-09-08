@@ -42,9 +42,11 @@ for the full research writeup, comparison, and — importantly — the honest
 limits of what this tool's scope does and does not cover.
 
 A companion package in this catalog, [`dockersecretbake`](../dockersecretbake),
-covers the sibling case (a secret-shaped literal value baked directly into
-`ENV`/`ARG` defaults); `layerleakgap` also re-implements that check as LL002
-for a single self-contained tool, but its distinguishing feature is LL001.
+covers the sibling case: a secret-shaped literal value baked directly into
+an `ENV`/`ARG` default in the Dockerfile source. `layerleakgap` deliberately
+does **not** re-implement that check — use `dockersecretbake` alongside it
+for that coverage; `layerleakgap`'s whole reason to exist is the ARG → RUN
+dataflow case `dockersecretbake` explicitly disclaims.
 
 ## Install
 
@@ -82,7 +84,6 @@ the research pass, and the heuristic's known limits.
 | Code | Severity | Meaning |
 | --- | --- | --- |
 | LL001 | blocker | A secret-shaped `ARG` is referenced inside a `RUN` in the same stage — bakes into that layer |
-| LL002 | blocker | An `ENV` instruction sets a literal secret-shaped value |
 | LL003 | warning | A `RUN` writes a secret-shaped variable to a file or a curl/wget command line (lower confidence) |
 | LL004 | warning | A GitHub Actions step runs `docker build --build-arg <SECRET>=...` |
 
@@ -101,7 +102,7 @@ feature, which does not persist into the built layer.
 ## Exit codes
 
 - `0` — clean, or only warnings present without `--strict`
-- `1` — at least one `LL001`/`LL002`, or (with `--strict`) any warning
+- `1` — at least one `LL001`, or (with `--strict`) any warning
 - `2` — usage error (path not found, no Dockerfile/workflow found, unreadable file)
 
 ## License

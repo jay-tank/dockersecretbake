@@ -52,17 +52,6 @@ func TestRunLL001Blocker(t *testing.T) {
 	}
 }
 
-func TestRunLL002Blocker(t *testing.T) {
-	var stdout, stderr bytes.Buffer
-	code := run([]string{"scan", "testdata/dockerfiles/ll002-env-secret"}, &stdout, &stderr)
-	if code != 1 {
-		t.Fatalf("got exit code %d, want 1", code)
-	}
-	if !strings.Contains(stdout.String(), "LL002") {
-		t.Errorf("expected LL002 in output, got %s", stdout.String())
-	}
-}
-
 func TestRunSafeMountNotFlagged(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	code := run([]string{"scan", "testdata/dockerfiles/safe-mount"}, &stdout, &stderr)

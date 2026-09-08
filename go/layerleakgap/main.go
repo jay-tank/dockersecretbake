@@ -36,7 +36,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 
 	var allFindings []Finding
 
-	// Dockerfile findings (LL001/LL002/LL003).
+	// Dockerfile findings (LL001/LL003).
 	dockerfiles, err := FindDockerfiles(target)
 	if err != nil && info.IsDir() {
 		// A directory with no Dockerfile is only fatal if it also has no

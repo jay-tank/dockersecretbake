@@ -1,3 +1,4 @@
 FROM alpine:3.20
 
-ENV DB_PASSWORD=SuperSecretValue123 # layerleakgap:ignore
+ARG API_TOKEN
+RUN echo $API_TOKEN >> /out # layerleakgap:ignore

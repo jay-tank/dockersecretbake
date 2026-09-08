@@ -51,9 +51,11 @@ Two targeted searches, not a deep audit:
 **Conclusion: this is a genuine, still-open gap** — specifically the
 ARG→RUN dataflow trace, distinct from (and not covered by) the
 default-value check that hadolint and Docker's own build checks already
-do well. This tool does not try to replace those checks; `LL002` reimplements
-the equivalent of the default-value check for completeness in one binary,
-but `LL001` (the ARG→RUN trace) is the actual novel contribution.
+do well. This tool does not try to replace those checks or `dockersecretbake`
+(the sibling package in this catalog covering the `ENV`/`ARG`-default-literal
+case) — `layerleakgap` deliberately covers only the ARG→RUN dataflow trace,
+so use both tools together rather than expecting either to be complete
+alone.
 
 ## Detection rules (v0.1 scope)
 
@@ -63,11 +65,6 @@ but `LL001` (the ARG→RUN trace) is the actual novel contribution.
   instruction in the *same build stage*, and that `RUN` does not use
   `--mount=type=secret`. Stage boundaries are tracked by counting `FROM`
   instructions in source order.
-- **LL002** (blocker): an `ENV` instruction sets a value that is either (a)
-  a non-trivial literal for a secret-name-pattern key, or (b) shaped like a
-  raw secret regardless of key name — a long mixed-character token, or a
-  well-known credential prefix (`ghp_`, `sk_live_`, `AKIA`, `xox[baprs]-`,
-  etc.).
 - **LL003** (warning, lower confidence): a `RUN` instruction references a
   secret-name-pattern variable *and* the command line looks like it writes
   to a file (`>`) or hits the network (`curl`/`wget`) — kept simple and
@@ -113,10 +110,6 @@ LL001 entirely.
   argument arrays as thoroughly as shell-form — the raw text is still
   scanned for `$NAME` occurrences, but quoting differences between exec-
   and shell-form are not fully normalized.
-- **LL002's "secret-shaped literal" heuristic is a heuristic.** A long
-  random-looking string that happens to be a hash, a UUID, or a
-  legitimately non-secret opaque identifier can false-positive. Use
-  `.layerleakgapignore` or an inline comment for confirmed false positives.
 - **LL004 does not cross-reference the Dockerfile.** It flags any
   `--build-arg` passing a secret-shaped name in a workflow step, regardless
   of whether the target Dockerfile actually uses that ARG unsafely (it
@@ -140,4 +133,4 @@ LL001 entirely.
 | Trivy / Grype / Docker Scout | No | No | Yes (CVEs, some secret scanning) | No |
 | TruffleHog / Gitleaks | No | No (regex over file/git content, not build semantics) | Sometimes (image filesystem scan) | No |
 | `dockersecretbake` (this catalog) | No (explicitly out of scope, documented in its own DETAILS.md) | Yes | No | No |
-| `layerleakgap` | **Yes** | Yes (LL002) | No | Yes (LL004, standalone) |
+| `layerleakgap` | **Yes** | No (use `dockersecretbake` alongside) | No | Yes (LL004, standalone) |

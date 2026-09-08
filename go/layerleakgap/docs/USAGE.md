@@ -47,7 +47,7 @@ different stage.
 | Code | Meaning |
 | --- | --- |
 | 0 | No findings, or only warning-level findings without `--strict` |
-| 1 | At least one `LL001`/`LL002`, or (with `--strict`) any warning |
+| 1 | At least one `LL001`, or (with `--strict`) any warning |
 | 2 | Usage error: missing/unknown flag, path not found, or neither a Dockerfile nor a GitHub Actions workflow found |
 
 ## CI examples
@@ -71,5 +71,5 @@ layerleakgap:
     - layerleakgap scan .
 ```
 
-A non-zero exit from either fails the pipeline on any `LL001`/`LL002`
+A non-zero exit from either fails the pipeline on any `LL001`
 finding (or any finding at all with `--strict`).
