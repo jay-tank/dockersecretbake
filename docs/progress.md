@@ -65,7 +65,7 @@ Go module proxy `proxy.golang.org/.../@v/list`, and crates.io API).
 | Package | Description |
 |---|---|
 | asyncleak | Flags fire-and-forget `asyncio.create_task()` calls with no error handling/reference kept. |
-| attackgap | Coverage-gap and staleness analysis for Sigma detection rules against a threat framework. |
+| sigmawane | Coverage-gap and staleness analysis for Sigma detection rules against a threat framework. |
 | docparity | Detects drift between a function's docstring parameters and its real signature. |
 | embedpin | Catches silent embedding-model/version/dimension mismatches in vector stores. |
 | embedstale | Vector-DB-agnostic staleness checker for RAG pipelines. |
@@ -73,41 +73,41 @@ Go module proxy `proxy.golang.org/.../@v/list`, and crates.io API).
 | finetuneleak | Scans LLM fine-tuning dataset files (JSONL/CSV) for PII/secret leakage. |
 | fxguard | Catches currency decimal-place assumption bugs before they reach production. |
 | helpdrift | Diffs a CLI tool's real `--help` output against its documented usage block. |
-| llmfallbackgap | Detects LLM completion/chat calls (OpenAI, Anthropic, litellm, Cohere, etc.) with no fallback/retry path. |
+| llmbrittle | Detects LLM completion/chat calls (OpenAI, Anthropic, litellm, Cohere, etc.) with no fallback/retry path. |
 | logtemplatedrift | Cross-references log statements in source against the log schema/template they claim to follow. |
 | migrationfork | Zero-configuration static analyzer that detects diverging/forked DB migration histories. |
-| readreplicalaggap | Flags a write to a primary DB connection immediately followed by a read from a replica with no lag guard. |
+| replicawary | Flags a write to a primary DB connection immediately followed by a read from a replica with no lag guard. |
 
 ### Go (27)
 
 | Package | Description |
 |---|---|
-| admissionwebhookfailgap | Flags Kubernetes `ValidatingWebhookConfiguration`/`MutatingWebhookConfiguration` with unsafe failure-policy defaults. |
-| alertdurationgap | Finds Prometheus/Alertmanager alerting rules with no `for:` duration set. |
+| hookfence | Flags Kubernetes `ValidatingWebhookConfiguration`/`MutatingWebhookConfiguration` with unsafe failure-policy defaults. |
+| flapwatch | Finds Prometheus/Alertmanager alerting rules with no `for:` duration set. |
 | changelogdrift | Flags a version bump in a package manifest with no corresponding changelog entry. |
 | crdshift | Statically checks a Kubernetes CRD manifest's declared schema versions for breaking drift. |
-| dbconnpoolgap | Finds database connection pool construction sites with no maximum-size limit set. |
-| dbindexgap | Flags foreign-key columns in raw SQL migrations with no supporting index. |
+| poolcap | Finds database connection pool construction sites with no maximum-size limit set. |
+| indexvet | Flags foreign-key columns in raw SQL migrations with no supporting index. |
 | dockersecretbake | Flags Dockerfile `ENV`/`ARG` instructions that bake secrets into image layers. |
 | dotenvleak | Dependency-free Go CLI that finds `.env` files leaked into version control or build artifacts. |
-| envvartypogap | Finds environment variable names read in source that are a likely typo of a name defined elsewhere. |
+| envtypo | Finds environment variable names read in source that are a likely typo of a name defined elsewhere. |
 | flagstale | Finds feature-flag checks in source code that are now dead code. |
 | gitopsdrift | Resource-level drift detector between GitOps-declared desired state and the live cluster. |
-| logsamplinggap | Flags log-sampling configuration with no explicit rate set. |
+| samplewary | Flags log-sampling configuration with no explicit rate set. |
 | pinsprawl | Detects Terraform/OpenTofu provider version-pin sprawl across a codebase. |
-| ratelimitgap | Finds sensitive endpoints (login, password-reset, OTP-verify, signup, OTP-send) with no rate limit. |
+| throttlewary | Finds sensitive endpoints (login, password-reset, OTP-verify, signup, OTP-send) with no rate limit. |
 | retrystorm | Flags HTTP/gRPC client retry configurations that can cause a retry storm (no backoff/jitter cap). |
 | ridrift | Flags Reserved Instance / Savings Plan commitments quietly wasted by usage drift. |
-| sqsvisibilitygap | Cross-references an AWS SQS queue's declared `VisibilityTimeout` against actual handler processing time. |
-| terraformstatelockgap | Flags Terraform `backend` configuration blocks missing state locking. |
+| queuedrift | Cross-references an AWS SQS queue's declared `VisibilityTimeout` against actual handler processing time. |
+| lockvet | Flags Terraform `backend` configuration blocks missing state locking. |
 | testfocus | Turns a Go coverage profile + git commit history into a single ranked test-priority list. |
 | tfplanstale | Flags a saved Terraform plan whose `.tf` source changed since the plan was generated. |
-| sigverifygap | Flags CI/CD pipelines and K8s manifests that pull/deploy container images with no signature-verification step (`cosign verify`, Kyverno/Connaisseur policy) anywhere. |
-| layerleakgap | Flags Dockerfile `ARG`→`RUN` dataflow that bakes a secret into a permanent image layer, even when the secret has no literal default value in source (complements `dockersecretbake`, which only covers `ENV`/`ARG` source-literal defaults). |
-| otelspangap | Static gate flagging HTTP/gRPC/queue-consumer entrypoints (Go/Python/Node) with no OpenTelemetry span instrumentation anywhere in their body. |
-| devcontainergap | Flags insecure `devcontainer.json` defaults — privileged mode, `docker.sock` mounts, dangerous capabilities, root-only user. |
-| consumerdlqgap | Flags SQS/Pub-Sub/RabbitMQ/Kafka consumer config and code with no dead-letter-queue or bounded-retry path. |
-| catalogownergap | Validates Backstage `catalog-info.yaml` for missing/placeholder owners, malformed entities, and services with no catalog entry at all. |
+| signfence | Flags CI/CD pipelines and K8s manifests that pull/deploy container images with no signature-verification step (`cosign verify`, Kyverno/Connaisseur policy) anywhere. |
+| argbake | Flags Dockerfile `ARG`→`RUN` dataflow that bakes a secret into a permanent image layer, even when the secret has no literal default value in source (complements `dockersecretbake`, which only covers `ENV`/`ARG` source-literal defaults). |
+| spanvet | Static gate flagging HTTP/gRPC/queue-consumer entrypoints (Go/Python/Node) with no OpenTelemetry span instrumentation anywhere in their body. |
+| devboxvet | Flags insecure `devcontainer.json` defaults — privileged mode, `docker.sock` mounts, dangerous capabilities, root-only user. |
+| dlqhawk | Flags SQS/Pub-Sub/RabbitMQ/Kafka consumer config and code with no dead-letter-queue or bounded-retry path. |
+| catalogwary | Validates Backstage `catalog-info.yaml` for missing/placeholder owners, malformed entities, and services with no catalog entry at all. |
 
 ### Node.js (13)
 
@@ -119,13 +119,13 @@ Go module proxy `proxy.golang.org/.../@v/list`, and crates.io API).
 | dualguard | Detects Node.js dual-package hazard risk (require/import resolving to different module instances). |
 | entitlementguard | Checks App Store / Google Play subscription-notification handlers for entitlement-state consistency. |
 | graphqln1 | Flags GraphQL resolver functions performing an N+1 query pattern. |
-| middlewareordergap | Flags Express routes registered before a required middleware (e.g. auth) is mounted. |
+| chainorder | Flags Express routes registered before a required middleware (e.g. auth) is mounted. |
 | mockdrift | Detects when a manual mock/test-double module has drifted from the real implementation's shape. |
-| npminstallscriptgap | Offline CLI that scans installed `node_modules/` for packages running install scripts unexpectedly. |
+| installvet | Offline CLI that scans installed `node_modules/` for packages running install scripts unexpectedly. |
 | orphanexport | Flags a named export from a TS/JS package entry point that nothing internally references. |
 | schemadrift | Detects structural drift between a hand-written TypeScript type and its runtime schema/validator. |
 | seqfence | Validates a sequence of captured webhook events for out-of-order/replay issues. |
-| untrustedcastgap | Flags TypeScript code that parses untrusted input and casts it without runtime validation. |
+| castward | Flags TypeScript code that parses untrusted input and casts it without runtime validation. |
 
 ### Ruby (3)
 

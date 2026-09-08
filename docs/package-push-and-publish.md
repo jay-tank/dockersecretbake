@@ -288,6 +288,176 @@ password), but no separate token/CLI tool beyond `git tag`.
    submission, authorizing it so future tags auto-publish without a
    manual resubmit each release.
 
+## 6. Maven Central publish (Java packages)
+
+The most complex registry here — requires GPG-signed artifacts and a
+Sonatype Central account, and (unlike every other registry in this
+workspace) deliberately keeps its credentials/keyring **project-local**
+rather than touching `~/.gnupg` or `~/.m2/settings.xml`, per an explicit
+hard rule: nothing setup-related should touch the home directory,
+everything lives inside the project folder. Reference implementation:
+`java/scopeward` (published, `io.github.jay-tank` namespace).
+
+### One-time account setup
+
+1. **Create a Sonatype Central account**: https://central.sonatype.com/ —
+   sign up, then verify a namespace. For a `io.github.<username>` group ID
+   (what this workspace uses), Sonatype verifies ownership via a DNS/GitHub
+   check tied to that GitHub account.
+2. This namespace verification is an **account-level fact**, not a file in
+   this repo — if reproducing this setup on a different Sonatype account,
+   this step must be redone/reconfirmed there; nothing here automates it.
+3. Generate a **Sonatype user token** (Central Publishing Portal → your
+   account → Generate User Token) — this replaces the old OSSRH
+   username/password pattern.
+
+### Per-package project-local GPG keyring (repeatable recipe)
+
+Run this from the **extracted standalone repo** for the package
+(`packages/repos/<name>-repo/`), not the workspace copy:
+
+```bash
+cd packages/repos/<name>-repo
+mkdir -p .gnupg && chmod 700 .gnupg
+
+GNUPGHOME="$(pwd)/.gnupg" gpg --batch --quick-gen-key \
+  "Jay Tank <jay.tank@example.invalid>" default default never
+# use whatever public-facing name/email you want attached to the signed
+# artifacts — it does not need to match any account login
+
+# Publish the public key to a keyserver Maven Central checks against:
+GNUPGHOME="$(pwd)/.gnupg" gpg --keyserver keyserver.ubuntu.com --send-keys <KEY_ID>
+```
+
+Add both to the repo's own `.gitignore` (already the pattern in
+`scopeward-repo/.gitignore`):
+```
+settings.xml
+.gnupg/
+```
+
+### Per-package `settings.xml` (repeatable recipe)
+
+Create `packages/repos/<name>-repo/settings.xml` with the Sonatype
+Central Publishing server credentials (placeholder values shown —
+substitute the real user token, never commit it):
+
+```xml
+<settings>
+  <servers>
+    <server>
+      <id>central</id>
+      <username>PLACEHOLDER_SONATYPE_TOKEN_USERNAME</username>
+      <password>PLACEHOLDER_SONATYPE_TOKEN_PASSWORD</password>
+    </server>
+  </servers>
+</settings>
+```
+
+The package's `pom.xml` needs the standard `maven-gpg-plugin` and Central
+Publishing plugin configuration pointing at `GNUPGHOME` — see
+`java/scopeward/pom.xml` for the reference configuration (executable/
+homedir args for the GPG plugin, `distributionManagement`/publishing
+plugin for Central).
+
+### Deploy
+
+```bash
+cd packages/repos/<name>-repo
+GNUPGHOME="$(pwd)/.gnupg" mvn -s settings.xml clean deploy
+```
+
+### Why project-local, not `~/.m2`/`~/.gnupg`
+
+Both were deliberately kept project-local so that (a) nothing on the home
+directory needs touching to build/publish a Java package here, (b) a
+different machine or a different Java package in this workspace never
+risks cross-contaminating keys/credentials, and (c) the gitignored files
+are trivially regenerable per package using the recipe above rather than
+being a shared, harder-to-reason-about global state.
+
+### Verify
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' \
+  "https://repo1.maven.org/maven2/io/github/jay-tank/<name>/"   # 200 once synced
+```
+Sync from the Central Publishing Portal to `repo1.maven.org` can take
+anywhere from a few minutes to a few hours after a successful `mvn deploy`
+— a 404 immediately after deploy is not necessarily a failure.
+
+## 7. crates.io publish (Rust packages)
+
+Reference: `rust/serdedrift` (published). Like PyPI/npm, **publishing a
+version is one-way** — crates.io allows `cargo yank` to hide a version from
+new dependents but never allows deleting it or reusing the version number.
+
+1. **Create a crates.io account** via GitHub OAuth login (as `jay-tank`,
+   not `jay-speed`): https://crates.io — sign in with GitHub.
+2. **Generate an API token**: crates.io → Account Settings → API Tokens →
+   New Token, scoped to `publish-new`/`publish-update` (avoid a
+   full-access token if the UI offers scoping).
+3. **Log in** (stores the token in `~/.cargo/credentials.toml` — crates.io's
+   own official mechanism, a per-machine file outside this repo's control):
+   ```bash
+   cargo login <token>
+   ```
+4. **From the extracted standalone repo**, verify the package builds clean
+   and check what will actually be published:
+   ```bash
+   cd packages/repos/<name>-repo
+   cargo build --release
+   cargo publish --dry-run
+   ```
+5. **Publish for real**:
+   ```bash
+   cargo publish
+   ```
+6. **Verify**:
+   ```bash
+   curl -s -A "Mozilla/5.0" https://crates.io/api/v1/crates/<name>
+   cargo install <name> --root /tmp/<name>-install-test && /tmp/<name>-install-test/bin/<name> --help
+   ```
+7. **Tag the release** the same way as the other ecosystems (`git tag
+   v0.1.0 && git push origin v0.1.0`).
+
+## 8. RubyGems publish (Ruby packages)
+
+No package in `ruby/` has been pushed or published yet (all 3 are
+built-only as of the last `docs/progress.md` update), but the process is
+documented here ahead of time so it's ready when one is:
+
+1. **Create a RubyGems account**: https://rubygems.org/sign_up.
+2. **Generate an API key**: RubyGems → Edit Profile → API Keys, scoped to
+   "Push rubygem" (avoid a key with account-wide/owner scope for routine
+   publishing).
+3. **Configure credentials** (stored per-machine, outside this repo, same
+   never-touch-the-repo reasoning as every other token here):
+   ```bash
+   gem signin   # interactive, or:
+   # printf -- "---\n:rubygems_api_key: <token>\n" > ~/.gem/credentials && chmod 600 ~/.gem/credentials
+   ```
+4. **Build the gem** from the extracted standalone repo:
+   ```bash
+   cd packages/repos/<name>-repo
+   gem build <name>.gemspec
+   ```
+5. **Sanity-check** by installing the built `.gem` file into a throwaway
+   location before pushing:
+   ```bash
+   gem install --local ./<name>-0.1.0.gem --install-dir /tmp/<name>-check
+   ```
+6. **Publish for real**:
+   ```bash
+   gem push <name>-0.1.0.gem
+   ```
+7. **Verify**:
+   ```bash
+   curl -s https://rubygems.org/api/v1/gems/<name>.json
+   gem install <name>   # from a clean environment
+   ```
+8. **Tag the release** the same way as the other ecosystems.
+
 ## Registries reference
 
 | Ecosystem | Registry | Account needed | Upload tool |
@@ -296,4 +466,7 @@ password), but no separate token/CLI tool beyond `git tag`.
 | Node.js | [npmjs.com](https://www.npmjs.com) | npm account + auth token | `npm publish` |
 | Go | [pkg.go.dev](https://pkg.go.dev) (proxied automatically from the module's git tags — no separate upload step) | none beyond GitHub | `git tag` + `go list -m` to trigger indexing |
 | PHP | [packagist.org](https://packagist.org) | Packagist account (GitHub OAuth) | `git tag` + one-time package submit + GitHub webhook |
+| Java | [central.sonatype.com](https://central.sonatype.com) (Maven Central) | Sonatype Central account + verified namespace + GPG key | `mvn -s settings.xml clean deploy` |
+| Rust | [crates.io](https://crates.io) | crates.io account (GitHub OAuth) + API token | `cargo publish` |
+| Ruby | [rubygems.org](https://rubygems.org) | RubyGems account + API key | `gem push` |
 | GitHub (all) | [github.com](https://github.com) | `jay-tank` account, PAT with repo scope | `gh` CLI |

@@ -257,3 +257,181 @@ reused as-is for every future package, not rewritten from scratch each time.
 prepare and explain every command but won't run `twine upload` (or any
 other publish/auth'd command) without Jay's explicit per-command
 confirmation.
+
+---
+
+## 2026-08-20 → 2026-09-07 — Sessions 2+: Scale-out to 64 packages, git-authorship incident, Maven Central, docs audit
+
+**Scale-out.** Repeated the brainstorm → grep-check against
+`utility/general/utility-list.md` (all sections, not just shipped — a
+backlog-duplicate near-miss on `sidekiqidem` reinforced checking the whole
+file) and `docs/progress.md` → verify GitHub name availability (404 check)
+→ dispatch an isolated-worktree Agent per package → independently re-verify
+(never trust the agent's self-report: re-run the real build/test/lint tool,
+run the actual compiled CLI against fixtures, check `git log --format='%an
+<%ae>'` for authorship) → merge → `git subtree split` to `packages/repos/`
+→ write/update a `packages/scripts/push-<name>.sh` cycle across all 7
+languages (Python, Go, Node/TS, Ruby, Java, PHP, Rust). Grew the workspace
+from disputeguard alone to **64 packages**. A handful of researched ideas
+were honestly dropped after finding real prior art (e.g.
+`graphqldeprecatedgap`, per Jay's explicit "drop it, don't merge" choice)
+rather than shipped with a weakened claim.
+
+**Recurring agent-reliability problem: bogus non-answers.** Several
+dispatched agents (`migrationfork`, `npminstallscriptgap`, and — twice — the
+final docs-audit task) reported `status: completed` while having done zero
+real work, narrating "I've launched this as a background agent" when they
+themselves were the only execution with no further delegation possible.
+Signature: anomalously low `tool_uses` (1–2), confirmed via empty
+`find`/`git status`. Fix each time: re-dispatch with explicit, forceful
+"you ARE the one doing the work, there is no other agent" framing.
+
+**Git-authorship incident (workspace-wide) — root cause and fix.** Commits
+were showing up on GitHub attributed to `akshit-speed` (a different,
+unrelated account) despite push *authentication* correctly using
+`jay-tank`'s token — GitHub attributes authorship by matching the commit's
+configured email, not the pushing account. Root cause: local git config in
+these repos was using an email (`akshit@tryspeed.com`) verified on that
+other account. Fixed by: setting **local** (never global — Jay's global
+identity is `jay-speed`/work email, unrelated) `git config user.name=
+jay-tank` / `user.email=97581014+jay-tank@users.noreply.github.com` across
+all ~50 repos in the workspace; rewriting history with `git-filter-repo` +
+a mailmap in the main repo and every standalone extracted repo; force-
+pushing the 4 already-live repos with corrected history via one combined,
+self-deleting `fix-author-all.sh` script (gated on `gh api user` resolving
+to `jay-tank` first). Jay explicitly demanded live-API verification, not
+just local-state trust ("i hope you have chec and verify what i said").
+Separately hit a **false alarm**: GitHub's Contributors *widget* kept
+showing the old author after the fix — traced to `/stats/contributors`
+being a separately cached endpoint that can return HTTP 202 ("still
+computing") for up to 24–48h, while the live `/commits` API was already
+correct. Jay chose (via explicit prompt) to delete-and-recreate the 4 repos
+rather than wait out the cache, preserving description/topics/homepage —
+done and verified clean. Saved as a hard, permanent rule in memory
+([[github-account-restriction]]): local (not global) identity must be
+re-applied to every new repo, and does not survive a fresh clone —
+this is why `docs/ENVIRONMENT_SETUP.md` now documents it as an explicit
+copy-paste step for mirroring to a new machine.
+
+**Maven Central publish (scopeward) — first Java/Maven registry publish in
+this portfolio.** Full pipeline solved and documented for reuse:
+- Sonatype Central namespace `io.github.jay-tank` verified via a
+  crawler-checked GitHub repo (first attempt failed because the
+  verification repo was created *empty* — Sonatype needs real file content;
+  a second stuck "Verification Pending" required fully re-registering the
+  namespace from scratch with content from the start).
+- **Hard containment rule extended to `$HOME` itself**, per Jay's explicit
+  instruction ("nothing setup-related... should be created or modified in
+  Jay's home directory... The current folder should be the only source/
+  project directory used for everything" — saved verbatim to
+  [[packages-folder-containment]]): GPG keyring redirected to a
+  project-local `GNUPGHOME=$(pwd)/.gnupg` (not `~/.gnupg`), Maven
+  credentials to a project-local `settings.xml` passed via `mvn -s` (not
+  `~/.m2/settings.xml`), both gitignored in `packages/repos/scopeward-repo/`.
+- Fixed `pom.xml` `groupId` typo (`io.github.jaytank` → the actual verified
+  `io.github.jay-tank`, with a hyphen) — this same typo later recurred in
+  the *workspace dev copy* at `java/scopeward/pom.xml` (which had drifted
+  out of sync with the published `repos/scopeward-repo/pom.xml`) and was
+  re-fixed during the 2026-09-07 docs audit below.
+- Bumped `central-publishing-maven-plugin` 0.7.0 → 0.11.0 after 0.7.0 threw
+  `UnrecognizedPropertyException: Unrecognized field "warnings"` against
+  Sonatype's current API response shape; the stale 0.7.0 deployment was
+  manually "Dropped" on the Central Portal once the 0.11.0 one succeeded.
+  GPG signing timeout fixed via `--pinentry-mode loopback` (headless, no
+  GUI pinentry). `autoPublish: false` kept deliberate — final "Publish"
+  click on the Central Portal stays a manual, confirmed step.
+- Full recipe (namespace verification, project-local GPG/settings.xml
+  pattern, plugin versions, manual-publish-click) written up in
+  `docs/package-push-and-publish.md`'s Maven Central section for reuse on
+  any future Java package.
+
+**PyPI token confusion (recurring).** Jay repeatedly set
+`TWINE_USERNAME` to his actual PyPI username instead of the required
+literal string `__token__`, causing repeated 403s across several packages;
+corrected each time with explicit ❌/✅ examples. Also: **twice pasted a
+real token in plain text into chat** — never repeated back, immediate
+rotation advised each time; flagged as a standing risk Jay has not fully
+internalized despite repeated warnings.
+
+**Real bugs caught during independent verification (not agent-reported):**
+`go/dbconnpoolgap/examples/src/db.go` was `package main` with no `func
+main()`, silently breaking `go build ./...` even though the package's own
+narrower test command still passed — caught only because verification ran
+the broader build command; fixed and committed directly.
+
+**2026-09-07 — Full documentation audit.** Jay requested a full local-only
+audit (no push, no unneeded commits, no secrets) to make this workspace
+mirrorable to a fresh machine using only what's in the git repo. Two
+dispatch attempts hit the bogus-non-answer pattern above before a real run
+completed. Result: `docs/progress.md` rebuilt from a stale 5-of-64-package
+table into the full accurate inventory (12 published+live-link-verified,
+52 built-only); added the missing crates.io and RubyGems sections to
+`package-push-and-publish.md` (despite `serdedrift` already being live on
+crates.io with no documented process); created root `README.md` (a
+genuine prior gap), `docs/ENVIRONMENT_SETUP.md` (all 7 toolchains,
+versions verified live on this machine, PATH exports, the local-git-
+identity fix as copy-paste steps), and `docs/CREDENTIALS.md` (per-registry
+account/token matrix, env-var-at-invocation-only convention, explicit
+confirmation no real secret lives in the repo). Confirmed and documented:
+no Docker/Terraform/cron/IDE-config exists or is needed for this
+workspace; all remotes/CI use HTTPS+PAT, never SSH.
+
+**Manual, not-yet-done items carried forward:** the 4 already-pushed repos
+noted in `progress.md`'s history as still wanting a rewritten-history
+force-push are explicitly gated on Jay's own go-ahead, not run
+automatically. Re-verifying the Sonatype namespace and all per-registry
+account logins (npm, crates.io, Packagist) remain account-level manual
+steps on any new machine.
+
+---
+
+## 2026-09-08 — Renamed 21 packages off the repetitive "-gap" suffix
+
+**Problem flagged by Jay:** 26 of the catalog's packages ended in "-gap" —
+started as a meaningful signal ("this tool closes a gap") but had drifted
+into a lazy default suffix rather than an actual distinctive name.
+
+**Fix, scoped to cost:** 5 of the 26 were already pushed/published
+(`netpolgap`, `composehealthgap`, `cronoverlapgap`, `grpcauthgap`,
+`agentmemorytaintgap`) — left alone, since renaming a live repo/registry
+package breaks real install commands and links. The other **21 were
+still built-only, never pushed anywhere** — renamed at zero cost, since
+nobody had ever seen the old name:
+
+| Old name | New name | | Old name | New name |
+|---|---|---|---|---|
+| admissionwebhookfailgap | hookfence | | logsamplinggap | samplewary |
+| alertdurationgap | flapwatch | | middlewareordergap | chainorder |
+| attackgap | sigmawane | | npminstallscriptgap | installvet |
+| catalogownergap | catalogwary | | otelspangap | spanvet |
+| consumerdlqgap | dlqhawk | | ratelimitgap | throttlewary |
+| dbconnpoolgap | poolcap | | readreplicalaggap | replicawary |
+| dbindexgap | indexvet | | sigverifygap | signfence |
+| devcontainergap | devboxvet | | sqsvisibilitygap | queuedrift |
+| envvartypogap | envtypo | | terraformstatelockgap | lockvet |
+| layerleakgap | argbake | | untrustedcastgap | castward |
+| llmfallbackgap | llmbrittle | | | |
+
+All 21 new names verified free on GitHub before renaming, and checked
+against `utility-list.md`/`progress.md` for collisions (none). Each
+rename: `git mv` the package directory, update the Go module path /
+Python `src/<name>` layout / npm `package.json` name+bin field, rewrite
+every in-repo reference (including the easy-to-miss
+`.{name}ignore`/`{name}:ignore` inline-suppression convention, which
+uses no word-boundary between the name and "ignore" — a first sed pass
+using `\b<name>\b` silently missed these), and fix cross-references from
+*other* packages' docs that named the old package by name (e.g.
+`apispeccodedrift`'s DETAILS.md compared itself to `middlewareordergap`).
+Every renamed package was independently rebuilt/tested after the rename
+(`go build`/`vet`/`test`, `pip install -e .` + `pytest`, `npm install`
++ `build` + `test`) — all 21 pass. `docs/progress.md` and
+`docs/trend-themes.md` updated to the new names; this file's own
+historical entries above were left as originally written (a point-in-time
+record of what happened under the old names at the time) rather than
+rewritten.
+
+**Standing rule going forward:** stop defaulting to a "-gap"/generic
+suffix for new packages — pick a real word or invented compound that
+reads as a name on its own (the pattern the better half of the catalog
+already uses: `ragmoat`, `spanhawk`, `dockersecretbake`, `redirfence`,
+`mcpwary`), not a description with a suffix bolted on.
