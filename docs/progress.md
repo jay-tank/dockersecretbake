@@ -15,22 +15,22 @@ normal dedup/gap-check pipeline before being built.
 
 ## Summary
 
-- **66** packages exist on disk across 7 languages.
+- **70** packages exist on disk across 7 languages.
 - **12** are pushed to GitHub — all 12 of those are also fully published to
   their registry (no package is currently in a "pushed but not published"
   state).
-- **54** are built locally only (not yet pushed anywhere).
+- **58** are built locally only (not yet pushed anywhere).
 
 | Language | On disk | Pushed+Published |
 |---|---|---|
 | Python | 15 | 2 |
-| Go | 28 | 6 |
+| Go | 32 | 6 |
 | Node.js | 14 | 1 |
 | Ruby | 3 | 0 |
 | Java | 2 | 1 |
 | PHP | 2 | 1 |
 | Rust | 2 | 1 |
-| **Total** | **66** | **12** |
+| **Total** | **70** | **12** |
 
 Status legend: **Published** = pushed to GitHub AND live on the registry
 (verified reachable). **Built** = complete locally (code, tests, README,
@@ -58,7 +58,7 @@ the GitHub repo page and the registry API endpoint for each (PyPI JSON API,
 npm registry, Packagist package JSON, Maven Central `repo1.maven.org`, the
 Go module proxy `proxy.golang.org/.../@v/list`, and crates.io API).
 
-## Built-only packages (54) — not yet pushed
+## Built-only packages (58) — not yet pushed
 
 ### Python (13)
 
@@ -78,7 +78,7 @@ Go module proxy `proxy.golang.org/.../@v/list`, and crates.io API).
 | migrationfork | Zero-configuration static analyzer that detects diverging/forked DB migration histories. |
 | readreplicalaggap | Flags a write to a primary DB connection immediately followed by a read from a replica with no lag guard. |
 
-### Go (23)
+### Go (27)
 
 | Package | Description |
 |---|---|
@@ -104,6 +104,10 @@ Go module proxy `proxy.golang.org/.../@v/list`, and crates.io API).
 | tfplanstale | Flags a saved Terraform plan whose `.tf` source changed since the plan was generated. |
 | sigverifygap | Flags CI/CD pipelines and K8s manifests that pull/deploy container images with no signature-verification step (`cosign verify`, Kyverno/Connaisseur policy) anywhere. |
 | layerleakgap | Flags Dockerfile `ARG`→`RUN` dataflow that bakes a secret into a permanent image layer, even when the secret has no literal default value in source (complements `dockersecretbake`, which only covers `ENV`/`ARG` source-literal defaults). |
+| otelspangap | Static gate flagging HTTP/gRPC/queue-consumer entrypoints (Go/Python/Node) with no OpenTelemetry span instrumentation anywhere in their body. |
+| devcontainergap | Flags insecure `devcontainer.json` defaults — privileged mode, `docker.sock` mounts, dangerous capabilities, root-only user. |
+| consumerdlqgap | Flags SQS/Pub-Sub/RabbitMQ/Kafka consumer config and code with no dead-letter-queue or bounded-retry path. |
+| catalogownergap | Validates Backstage `catalog-info.yaml` for missing/placeholder owners, malformed entities, and services with no catalog entry at all. |
 
 ### Node.js (13)
 
