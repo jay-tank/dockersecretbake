@@ -1,0 +1,9 @@
+# No ValidatingWebhookConfiguration/MutatingWebhookConfiguration at all —
+# hookfence treats this as a clean, informational case (exit
+# 0), not an error.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: unrelated-configmap
+data:
+  key: value

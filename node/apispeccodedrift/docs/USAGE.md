@@ -59,7 +59,7 @@ Any call of the form `<identifier>.get(...)`, `<identifier>.post(...)`,
 path. The identifier is typically `app` or `router` (including one created
 via `express.Router()`); v0.1 does not run full type-checking to confirm the
 identifier really is an Express app/router — it matches on call shape, the
-same approach `middlewareordergap` uses. `app.use(...)` calls are never
+same approach `chainorder` uses. `app.use(...)` calls are never
 treated as route registrations.
 
 Non-literal paths (built from a variable or template expression) are

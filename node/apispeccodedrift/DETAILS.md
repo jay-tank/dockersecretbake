@@ -30,14 +30,14 @@ endpoints.
    into a normalized (method, path) pair. Non-method keys under a path item
    (`summary`, `parameters`, `description`, etc.) are ignored.
 2. Uses `ts-morph` (the same TypeScript Compiler API wrapper
-   `middlewareordergap` uses, and the same version pin, `^28.0.0`) to walk
+   `chainorder` uses, and the same version pin, `^28.0.0`) to walk
    **every** `.ts`/`.js` file under the given source directory, recursively,
    and collect every `app.get/post/put/delete/patch(...)` and
    `router.get/post/put/delete/patch(...)` call with a string-literal path
    argument into the same normalized (method, path) shape. The call-shape
    recognition (`<identifier>.<method>(...)`, no full type-checking to
    confirm the identifier really is an Express app/router) mirrors the
-   pattern `middlewareordergap` already uses for the same reason: full
+   pattern `chainorder` already uses for the same reason: full
    type-checking would require a working `tsconfig`/project graph for every
    scanned repo, and the `.get`/`.post` combination on an identifier is
    distinctly Express-shaped in practice.
@@ -77,15 +77,15 @@ regex matching is used for the core spec-vs-code comparison itself (only
 `--ignore-path` uses glob matching, deliberately, since that's a
 user-supplied exclusion list, not a structural comparison).
 
-## Why directory-wide aggregation, unlike `middlewareordergap`
+## Why directory-wide aggregation, unlike `chainorder`
 
-`middlewareordergap` deliberately analyzes **one file at a time**, because
+`chainorder` deliberately analyzes **one file at a time**, because
 its question — "is this route, in this file, positioned after the security
 middleware also registered in this file?" — is only meaningful within a
 single file's top-to-bottom registration order. Aggregating across files
 would not make sense for that question; a route in file A has no
 well-defined "order" relative to `app.use(helmet())` in file B without
-resolving the whole require/import mount graph, which `middlewareordergap`
+resolving the whole require/import mount graph, which `chainorder`
 explicitly declines to do (see its own DETAILS.md).
 
 `apispeccodedrift` asks a different, inherently app-wide question: "does
@@ -127,7 +127,7 @@ call, not a fully resolved mount-path-plus-route-path.
   are extracted — `apispeccodedrift` only recognizes a plain string-literal
   path argument (`Node.isStringLiteral`) and skips anything else (regex
   literals, template literals, variables) entirely, the same way
-  `middlewareordergap` skips non-literal paths. A route registered with a
+  `chainorder` skips non-literal paths. A route registered with a
   regex or non-`:param` wildcard segment is invisible to this tool in both
   directions — it will not be matched against the spec, and it will not be
   flagged as an AS002 undocumented route either, since it's never collected
@@ -136,7 +136,7 @@ call, not a fully resolved mount-path-plus-route-path.
   matches is a much harder problem than literal-string comparison, and most
   real-world Express route registrations use plain string paths with
   `:param` segments.
-- **Fastify and Koa.** Like `middlewareordergap`, this tool targets
+- **Fastify and Koa.** Like `chainorder`, this tool targets
   Express's `app.get/post/put/delete/patch(...)` / `router.get/post/...`
   call shape specifically, not Fastify's `fastify.register(...)`/route
   object API or Koa's middleware-composition model.

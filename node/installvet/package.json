@@ -1,0 +1,61 @@
+{
+  "name": "installvet",
+  "version": "0.1.0",
+  "description": "Offline CLI that scans an installed node_modules/ tree for packages declaring preinstall/install/postinstall scripts, classifying each as a direct or transitive dependency, for supply-chain-attack triage.",
+  "license": "MIT",
+  "author": "Jay",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "installvet": "./dist/cli.cjs"
+  },
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup && tsc --emitDeclarationOnly --declaration --outDir dist && cp dist/index.d.ts dist/index.d.cts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "npm",
+    "install-scripts",
+    "supply-chain",
+    "security",
+    "postinstall",
+    "preinstall",
+    "node_modules",
+    "cli",
+    "static-analysis"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "github:jay-tank/installvet"
+  },
+  "dependencies": {
+    "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.2.0",
+    "tsup": "^8.5.1",
+    "vitest": "^4.1.11"
+  }
+}

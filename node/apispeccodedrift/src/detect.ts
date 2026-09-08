@@ -7,7 +7,7 @@ const HTTP_METHODS = new Set<HttpMethod>(["get", "post", "put", "delete", "patch
 /**
  * Determines whether a call expression is `<identifier>.get/post/put/delete/patch(...)`
  * for an Express-shaped `app`/`router` object. Mirrors the recognition
- * pattern used by `middlewareordergap`: no full type-checking, just the
+ * pattern used by `chainorder`: no full type-checking, just the
  * `<identifier>.<method>(...)` call shape (the identifier is typically
  * `app` or `router`, including one created via `express.Router()`).
  */
@@ -66,7 +66,7 @@ export function collectRoutesFromFile(sourceFile: SourceFile): RouteRegistration
  * `node_modules`, `dist`, and dotfile directories) and aggregates every
  * Express route registration found across ALL of them.
  *
- * Unlike middlewareordergap's deliberate single-file scope (which analyzes
+ * Unlike chainorder's deliberate single-file scope (which analyzes
  * middleware-vs-route *ordering within one file*, where ordering only makes
  * sense per-file), apispeccodedrift asks a fundamentally app-wide question —
  * "does this endpoint exist anywhere in the running app?" — so it must

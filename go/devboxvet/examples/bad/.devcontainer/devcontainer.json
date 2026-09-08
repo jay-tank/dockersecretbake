@@ -1,0 +1,15 @@
+{
+  // Intentionally insecure devcontainer.json fixture for devboxvet's
+  // examples — do not copy this into a real project as-is.
+  "name": "bad-example",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "privileged": true,
+  "mounts": [
+    "source=/var/run/docker.sock,target=/var/run/docker.sock,type=bind"
+  ],
+  "runArgs": [
+    "--cap-add=SYS_ADMIN"
+  ]
+}

@@ -157,7 +157,7 @@ including nested function/closure bodies defined inside it -- but
 - Cross-function and cross-file "is this name used" analysis is not
   attempted at all -- see the AL002 scope boundary above.
 
-These limitations are consistent with `docparity`/`attackgap`'s existing
+These limitations are consistent with `docparity`/`sigmawane`'s existing
 pattern in this workspace: pure AST/lexical analysis, no execution, no
 whole-program data-flow, with false-negative/false-positive scope
 documented rather than silently assumed away.
