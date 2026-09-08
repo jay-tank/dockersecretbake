@@ -1,0 +1,10 @@
+{
+  "name": "clean-example",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "remoteUser": "vscode",
+  "runArgs": [
+    "--cap-add=NET_ADMIN" // needed for local network namespace testing tools
+  ]
+}
