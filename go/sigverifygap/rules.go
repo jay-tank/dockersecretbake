@@ -42,7 +42,7 @@ var cosignKeywords = []string{
 // one anywhere in the scanned directory tree suppresses SV002 for every
 // image reference in that tree.
 var policyKinds = []string{
-	"clusterimagepolicy",     // Kyverno
+	"clusterimagepolicy",      // Kyverno
 	"imageverificationpolicy", // Kyverno (newer policy CRD name)
 	"imagepolicy",             // Connaisseur
 }

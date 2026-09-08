@@ -1,0 +1,23 @@
+name: Build and Deploy
+on:
+  push:
+    branches: [main]
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Log in to registry
+        run: echo "${{ secrets.REGISTRY_TOKEN }}" | docker login registry.example.com -u ci --password-stdin
+
+      - name: Build image
+        run: docker build -t registry.example.com/checkout-service:${{ github.sha }} .
+
+      - name: Push image
+        run: docker push registry.example.com/checkout-service:${{ github.sha }}
+
+      - name: Deploy to cluster
+        run: |
+          kubectl apply -f k8s/deployment.yaml

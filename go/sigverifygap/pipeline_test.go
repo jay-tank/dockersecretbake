@@ -78,10 +78,10 @@ func TestIsGithubWorkflowPath(t *testing.T) {
 
 func TestIsGitlabCIPath(t *testing.T) {
 	cases := map[string]bool{
-		".gitlab-ci.yml":        true,
-		"sub/.gitlab-ci.yml":    true,
-		".gitlab-ci.yaml":       false,
-		"gitlab-ci.yml":         false,
+		".gitlab-ci.yml":     true,
+		"sub/.gitlab-ci.yml": true,
+		".gitlab-ci.yaml":    false,
+		"gitlab-ci.yml":      false,
 	}
 	for path, want := range cases {
 		if got := IsGitlabCIPath(path); got != want {
