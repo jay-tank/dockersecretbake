@@ -1,0 +1,10 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dev-only
+spec:
+  template:
+    spec:
+      containers:
+        - name: app
+          image: registry.example.com/dev-tool:latest

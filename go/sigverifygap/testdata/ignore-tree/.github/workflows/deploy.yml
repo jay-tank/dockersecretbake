@@ -1,0 +1,10 @@
+name: Deploy
+on:
+  push:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Local smoke test only (not a real deploy)
+        run: |
+          docker run --rm registry.example.com/app:latest echo hi # sigverifygap:ignore

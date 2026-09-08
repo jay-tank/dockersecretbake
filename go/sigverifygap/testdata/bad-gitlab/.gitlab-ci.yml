@@ -1,0 +1,9 @@
+stages:
+  - deploy
+
+deploy:
+  stage: deploy
+  script:
+    - docker build -t registry.example.com/app:$CI_COMMIT_SHA .
+    - docker push registry.example.com/app:$CI_COMMIT_SHA
+    - kubectl apply -f k8s/deployment.yaml
